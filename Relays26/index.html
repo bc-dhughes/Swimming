@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Benton Central Swim Relays – Meet Tracker (v2)</title>
+<title>Benton Central Swim Relays – Meet Tracker (v3)</title>
 <style>
   :root {
     --bc-green: #14452f;
@@ -251,9 +251,9 @@
     <p id="header-subtitle">Rensselaer Swim Relays • December 19, 2026 • Forest Green &amp; Gold Meet Tracker</p>
   </div>
   <div class="header-actions no-print">
-    <button class="btn-yellow" onclick="saveBackupJSON()">Save Backup (.json)</button>
-    <button class="btn-outline" onclick="document.getElementById('load-json-input').click()">Load Backup (.json)</button>
-    <input type="file" id="load-json-input" accept=".json" style="display:none" onchange="loadBackupJSON(event)">
+    <button class="btn-yellow" onclick="saveBackupJSON()">Download Full Backup (.json)</button>
+    <button class="btn-outline" onclick="document.getElementById('load-json-input').click()">Upload Backup (.json)</button>
+    <input type="file" id="load-json-input" accept=".json,application/json,.txt,*/*" style="display:none" onchange="loadBackupJSON(event)">
     <button class="btn-outline" onclick="exportToExcel()">Export CSV/Excel</button>
     <button class="btn-outline" onclick="window.print()">Export / Print PDF</button>
     <button class="btn-outline" onclick="resetAllData()">Reset</button>
@@ -516,35 +516,70 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-// --- JSON BACKUP & LOAD ---
+// --- JSON BACKUP & LOAD (Current Meet + Full Saved Archive) ---
 function saveBackupJSON() {
-  const payload = JSON.stringify(state, null, 2);
-  const blob = new Blob([payload], { type: 'application/json' });
+  const archive = getArchive();
+  const bundle = {
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    activeMeet: state,
+    archive: archive
+  };
+  const payload = JSON.stringify(bundle, null, 2);
+  const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `BC_Swim_Relays_Backup_${state.config.date || 'meet'}.json`;
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = `BC_Swim_Relays_Full_Backup_${state.config.date || 'meet'}.json`;
+  document.body.appendChild(a);
   a.click();
-  showToast('Backup .json downloaded!');
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const arcCount = Object.keys(archive).length;
+  showToast(`Backup downloaded! (Active meet + ${arcCount} archived meet${arcCount === 1 ? '' : 's'})`);
 }
 
-function loadBackupJSON(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed.config || !parsed.girls || !parsed.boys) {
-        alert('Invalid backup file format.');
-        return;
+function applyImportedBackup(rawText) {
+  try {
+    const parsed = JSON.parse(rawText);
+    // Support v3 bundle format (activeMeet + archive)
+    if (parsed.activeMeet && parsed.activeMeet.config && parsed.activeMeet.girls && parsed.activeMeet.boys) {
+      state = parsed.activeMeet;
+      saveState();
+      let arcCount = 0;
+      if (parsed.archive && typeof parsed.archive === 'object') {
+        const currentArc = getArchive();
+        const merged = { ...currentArc, ...parsed.archive };
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(merged));
+        arcCount = Object.keys(parsed.archive).length;
       }
+      renderAll();
+      showToast(`Restored active meet + ${arcCount} archived meet${arcCount === 1 ? '' : 's'}!`);
+      return;
+    }
+    // Backward compatibility: support v2 single-meet JSON format
+    if (parsed.config && parsed.girls && parsed.boys) {
       state = parsed;
       saveState();
       renderAll();
-      showToast('Backup loaded successfully!');
-    } catch (err) {
-      alert('Could not read JSON backup file.');
+      showToast('Meet backup restored successfully!');
+      return;
     }
+    alert('This file does not look like a valid Benton Central Swim Relays backup.');
+  } catch (err) {
+    alert('Could not read the backup file. Make sure you selected the .json backup downloaded from this site.');
+  }
+}
+
+function loadBackupJSON(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    applyImportedBackup(e.target.result);
+  };
+  reader.onerror = function() {
+    alert('Error reading file from your computer.');
   };
   reader.readAsText(file);
   event.target.value = '';
