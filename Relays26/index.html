@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Benton Central Swim Relays – Meet Tracker (v3)</title>
+<title>Benton Central Swim Relays – Meet Tracker (v5)</title>
 <style>
   :root {
     --bc-green: #14452f;
@@ -255,6 +255,8 @@
     <button class="btn-outline" onclick="document.getElementById('load-json-input').click()">Upload Backup (.json)</button>
     <input type="file" id="load-json-input" accept=".json,application/json,.txt,*/*" style="display:none" onchange="loadBackupJSON(event)">
     <button class="btn-outline" onclick="exportToExcel()">Export CSV/Excel</button>
+    <button class="btn-yellow" onclick="downloadPrintableMeetSheet()">Download Printable Sheet (2pg/gender)</button>
+    <button class="btn-outline" onclick="openPrintableMeetSheet()">Print Preview (2pg/gender)</button>
     <button class="btn-outline" onclick="window.print()">Export / Print PDF</button>
     <button class="btn-outline" onclick="resetAllData()">Reset</button>
   </div>
@@ -965,6 +967,229 @@ function resetAllData() {
     renderAll();
   }
 }
+// --- PRINTABLE 2-PAGE-PER-GENDER MANUAL BACKUP MEET SHEET ---
+function buildPrintableSheetHTML() {
+  const dateStr = state.config.date || '2026-12-19';
+  const coachesStr = state.config.coachesTime || '9:45 AM EST / 8:45 AM Central';
+  const scoringStr = state.config.scoring.map((p, i) => `${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'}: ${p}`).join(' | ');
+
+  function renderEventBox(div, ev) {
+    const evData = state[div][ev.id];
+    const lane = laneForEvent(ev.id);
+    const laneActive = state.config.activeLanes[lane - 1];
+    const rec = div === 'boys' ? ev.boysRec : ev.girlsRec;
+    const isScr = evData.scratched;
+
+    const placeCells = TEAMS.map(t => {
+      const p = evData.placings[t] || '';
+      const pts = (t === 'Benton Central' && isScr) ? '0' : (p >= 1 && p <= 6 ? state.config.scoring[p-1] : '');
+      const shortName = t.replace('Benton Central','BC').replace('Kankakee Valley','KV').replace('Rensselaer Central','RC').replace('South Newton','SN');
+      return `<td class="team-place-cell"><div class="tp-name">${shortName}</div><div class="tp-line">Pl: <u>${p || '&nbsp;&nbsp;'}</u> &nbsp;Pts: <u>${pts !== '' ? pts : '&nbsp;&nbsp;'}</u></div></td>`;
+    }).join('');
+
+    return `<div class="ev-card">
+      <div class="ev-hdr">
+        <div class="ev-title"><strong>Event ${ev.id}: ${ev.name}</strong> <span class="ev-desc">(${ev.desc})</span></div>
+        <div class="ev-meta">
+          <span>Rec: ${rec}</span>
+          <span class="lane-pill">BC Lane ${lane}${laneActive ? '' : ' (Unused)'}</span>
+          <span class="scr-box">${isScr ? '☑' : '☐'} SCR</span>
+        </div>
+      </div>
+      <table class="ev-table">
+        <thead>
+          <tr>
+            <th style="width:14%;">Leg</th>
+            <th style="width:28%;">Swimmer</th>
+            <th style="width:11%;">Split 1</th>
+            <th style="width:11%;">Split 2</th>
+            <th style="width:11%;">Split 3</th>
+            <th style="width:11%;">Split 4</th>
+            <th style="width:14%;">Final Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${ev.legs.map((legName, lIdx) => {
+            const swName = evData.swimmers[lIdx] || '';
+            const splitCount = ev.splitsPerLeg[lIdx];
+            let splitCells = '';
+            for (let s = 0; s < 4; s++) {
+              if (s < splitCount) {
+                const val = evData.splits[lIdx][s] || '';
+                const skipped = evData.skipped[lIdx][s];
+                splitCells += `<td class="write-cell ${skipped ? 'na-cell' : ''}">${skipped ? 'SKIP' : val}</td>`;
+              } else {
+                splitCells += `<td class="na-cell">—</td>`;
+              }
+            }
+            const finalCell = lIdx === 0
+              ? `<td rowspan="4" class="final-col">${isScr ? 'SCR' : (evData.manualFinal || '')}</td>`
+              : '';
+            return `<tr>
+              <td class="leg-col">${legName}</td>
+              <td class="swimmer-col">${swName}</td>
+              ${splitCells}
+              ${finalCell}
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <table class="place-table"><tr>${placeCells}</tr></table>
+    </div>`;
+  }
+
+  function renderDivisionPages(div, label) {
+    const p1Events = EVENTS.slice(0, 4).map(ev => renderEventBox(div, ev)).join('');
+    const p2Events = EVENTS.slice(4, 9).map(ev => renderEventBox(div, ev)).join('');
+    const standingsRows = TEAMS.map(t => {
+      const shortName = t.replace('Benton Central','B.C.').replace('Kankakee Valley','K.V.').replace('Rensselaer Central','R.C.').replace('South Newton','S.N.');
+      return `<td><strong>${shortName}:</strong> _____ pts (#___)</td>`;
+    }).join('');
+
+    return `
+      <!-- ${label} PAGE 1 -->
+      <section class="print-page">
+        <div class="sheet-banner">
+          <div>
+            <h1>BENTON CENTRAL SWIM RELAYS — ${label.toUpperCase()} MEET SHEET</h1>
+            <div class="sub">Date: ${dateStr} &nbsp;|&nbsp; Coaches' Meeting: ${coachesStr} &nbsp;|&nbsp; Scoring: ${scoringStr}</div>
+          </div>
+          <div class="pg-num">Page 1 of 2 (Front)</div>
+        </div>
+        ${p1Events}
+        <div class="break-strip">10-MINUTE WARM-UP BREAK AFTER EVENT 4 — CONTINUE ON BACK (PAGE 2)</div>
+      </section>
+
+      <!-- ${label} PAGE 2 -->
+      <section class="print-page">
+        <div class="sheet-banner">
+          <div>
+            <h1>BENTON CENTRAL SWIM RELAYS — ${label.toUpperCase()} MEET SHEET</h1>
+            <div class="sub">Date: ${dateStr} &nbsp;|&nbsp; End Time: ______________ &nbsp;|&nbsp; Page 2 of 2 (Back)</div>
+          </div>
+          <div class="pg-num">Page 2 of 2 (Back)</div>
+        </div>
+        ${p2Events}
+        <div class="standings-footer">
+          <div class="sf-title">${label.toUpperCase()} FINAL TEAM SCORES &amp; PLACING</div>
+          <table class="sf-table"><tr>${standingsRows}</tr></table>
+          <div class="notes-line"><strong>Notes / Highlights:</strong> __________________________________________________________________________________________________</div>
+        </div>
+      </section>`;
+  }
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BC Swim Relays – Printable Backup Meet Sheet (2pg/gender)</title>
+<style>
+  @page { size: letter portrait; margin: 0.25in; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #fff; color: #111; }
+  .no-print-bar {
+    background: #14452f; color: #fff; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; border-bottom: 3px solid #f2c94c;
+  }
+  .no-print-bar button {
+    background: #f2c94c; color: #0c2b1d; border: none; border-radius: 4px; padding: 6px 14px; font-weight: 700; cursor: pointer;
+  }
+  .print-page {
+    width: 8in;
+    margin: 0 auto 16px auto;
+    padding: 0;
+    page-break-after: always;
+    break-after: page;
+  }
+  .print-page:last-of-type { page-break-after: auto; break-after: auto; }
+  .sheet-banner {
+    background: #14452f; color: #fff; padding: 6px 10px; border-bottom: 3px solid #f2c94c;
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+  }
+  .sheet-banner h1 { font-size: 13px; letter-spacing: 0.3px; }
+  .sheet-banner .sub { font-size: 8.5px; color: #f2c94c; margin-top: 2px; }
+  .pg-num { font-size: 9px; font-weight: 700; background: #f2c94c; color: #0c2b1d; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+
+  .ev-card { border: 1.2px solid #14452f; margin-bottom: 6px; border-radius: 3px; overflow: hidden; }
+  .ev-hdr {
+    background: #eef5f1; border-bottom: 1px solid #14452f; padding: 3px 6px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 9.5px;
+  }
+  .ev-desc { font-weight: 400; color: #444; font-size: 8px; }
+  .ev-meta { display: flex; gap: 8px; align-items: center; font-size: 8px; }
+  .lane-pill { background: #14452f; color: #f2c94c; padding: 1px 5px; border-radius: 2px; font-weight: 700; }
+  .scr-box { font-weight: 700; color: #9b2226; }
+
+  table.ev-table { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+  table.ev-table th {
+    background: #1e5c40; color: #fff; padding: 2px 4px; border: 0.5px solid #14452f; font-size: 8px; text-align: center;
+  }
+  table.ev-table td { border: 0.5px solid #999; padding: 3px 4px; height: 22px; vertical-align: middle; }
+  .leg-col { font-weight: 700; background: #f9fbfa; }
+  .swimmer-col { font-weight: 600; }
+  .write-cell { text-align: center; font-family: monospace; font-size: 9px; }
+  .na-cell { background: #ececec; color: #888; text-align: center; font-size: 7.5px; }
+  .final-col {
+    text-align: center; font-family: monospace; font-size: 13px; font-weight: 800; color: #14452f;
+    background: #fffdf2; border: 1.5px solid #14452f !important;
+  }
+
+  table.place-table { width: 100%; border-collapse: collapse; background: #f4f7f5; }
+  .team-place-cell { border: 0.5px solid #999; padding: 2px 3px; text-align: center; width: 16.66%; font-size: 7.5px; }
+  .tp-name { font-weight: 700; color: #14452f; }
+  .tp-line { margin-top: 1px; }
+
+  .break-strip {
+    background: #9b2226; color: #fff; text-align: center; font-weight: 700; font-size: 9px;
+    padding: 4px; margin-top: 4px; border-radius: 3px; letter-spacing: 0.5px;
+  }
+  .standings-footer {
+    border: 1.5px solid #14452f; background: #eef5f1; padding: 4px 6px; margin-top: 4px; border-radius: 3px;
+  }
+  .sf-title { font-size: 8.5px; font-weight: 700; color: #14452f; margin-bottom: 3px; text-align: center; }
+  table.sf-table { width: 100%; border-collapse: collapse; font-size: 8px; text-align: center; }
+  table.sf-table td { padding: 2px; border: 0.5px solid #bbb; background: #fff; }
+  .notes-line { font-size: 8px; margin-top: 4px; }
+
+  @media print {
+    .no-print-bar { display: none !important; }
+    .print-page { margin: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="no-print-bar">
+    <span><strong>Double-Sided Print Layout:</strong> Girls (Pages 1–2) &amp; Boys (Pages 3–4). Set printer to <em>Flip on Long Edge</em> &amp; <em>Scale: Fit / 100%</em>.</span>
+    <button onclick="window.print()">Print Now</button>
+  </div>
+  ${renderDivisionPages('girls', 'Girls')}
+  ${renderDivisionPages('boys', 'Boys')}
+</body>
+</html>`;
+}
+
+function downloadPrintableMeetSheet() {
+  const doc = buildPrintableSheetHTML();
+  const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = `BC_Swim_Relays_Printable_Sheet_${state.config.date || 'meet'}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Printable 2-page-per-gender Meet Sheet downloaded!');
+}
+
+function openPrintableMeetSheet() {
+  const win = window.open('', '_blank');
+  if (!win) { alert('Please allow pop-ups to open the print preview, or use Download Printable Sheet.'); return; }
+  win.document.open();
+  win.document.write(buildPrintableSheetHTML());
+  win.document.close();
+}
+
 renderAll();
 </script>
 </body>
