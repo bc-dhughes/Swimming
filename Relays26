@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benton Central Swim Relays – Meet Tracker (v2)</title>
+<style>
+  :root {
+    --bc-green: #14452f;
+    --bc-green-light: #1e5c40;
+    --bc-green-dark: #0c2b1d;
+    --bc-yellow: #f2c94c;
+    --bc-gold: #d4a017;
+    --bg: #f4f7f5;
+    --card: #ffffff;
+    --text: #1b2a22;
+    --muted: #5a6d62;
+    --danger: #c0392b;
+    --danger-bg: #fdecea;
+    --border: #d4dfd8;
+    --christmas-red: #9b2226;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 60px; }
+
+  header {
+    background: linear-gradient(135deg, var(--bc-green-dark) 0%, var(--bc-green) 60%, var(--bc-green-light) 100%);
+    color: #fff;
+    padding: 18px 24px;
+    border-bottom: 4px solid var(--bc-yellow);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 { font-size: 1.5rem; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
+  .brand p { color: var(--bc-yellow); font-size: 0.9rem; margin-top: 2px; font-weight: 500; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 13px;
+    font-weight: 600;
+    font-size: 0.83rem;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  button:hover { opacity: 0.92; }
+  button:active { transform: translateY(1px); }
+  .btn-yellow { background: var(--bc-yellow); color: var(--bc-green-dark); }
+  .btn-green { background: var(--bc-green); color: #fff; }
+  .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.5); }
+  .btn-outline-dark { background: #fff; color: var(--bc-green); border: 1px solid var(--bc-green); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
+
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    background: var(--bc-green-dark);
+    padding: 0 24px;
+    gap: 4px;
+  }
+  nav.tabs button {
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    border-radius: 8px 8px 0 0;
+    padding: 12px 18px;
+    font-size: 0.92rem;
+    border-bottom: 3px solid transparent;
+  }
+  nav.tabs button.active {
+    background: var(--bg);
+    color: var(--bc-green-dark);
+    border-bottom: 3px solid var(--bc-yellow);
+  }
+
+  main { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .archive-bar {
+    background: #eef5f1;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .archive-bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .archive-bar select { width: auto; min-width: 220px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(20,69,47,0.05);
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 2px solid var(--bc-yellow);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .card-header h2 { color: var(--bc-green); font-size: 1.15rem; }
+  .card-header .lane-badge {
+    background: var(--bc-green);
+    color: var(--bc-yellow);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .break-banner {
+    background: linear-gradient(90deg, var(--christmas-red), var(--bc-green));
+    color: #fff;
+    text-align: center;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    margin: 16px 0;
+    letter-spacing: 1px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+  label { font-size: 0.82rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type="text"], input[type="date"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.88rem;
+    background: #fff;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--bc-green); box-shadow: 0 0 0 2px rgba(20,69,47,0.12); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: middle; }
+  th { background: var(--bc-green); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f9fbfa; }
+
+  .swimmer-row {
+    display: grid;
+    grid-template-columns: 110px 210px 1fr 90px;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .swimmer-row:last-child { border-bottom: none; }
+  .splits-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .split-box { display: flex; align-items: center; gap: 3px; }
+  .split-box input { width: 82px; text-align: center; font-family: monospace; font-weight: 600; }
+  .split-box input.missing { border-color: var(--danger); background: var(--danger-bg); }
+  .split-box input.skipped { background: #ececec; color: #777; text-decoration: line-through; }
+
+  .final-time-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    background: #eef5f1;
+    border: 2px solid var(--bc-green);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 12px;
+  }
+  .final-time-box label { margin: 0; color: var(--bc-green-dark); font-size: 0.9rem; font-weight: 700; }
+  .final-time-input {
+    width: 140px !important;
+    font-size: 1.35rem !important;
+    font-weight: 800 !important;
+    font-family: monospace;
+    text-align: center;
+    color: var(--bc-green-dark);
+    background: #fff !important;
+    border: 2px solid var(--bc-gold) !important;
+  }
+  .scratched-overlay { opacity: 0.5; pointer-events: none; }
+
+  .standings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .standing-pill {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    background: #fff;
+  }
+  .standing-pill.first { border: 2px solid var(--bc-gold); background: #fffdf2; }
+  .standing-pill .place { font-size: 0.78rem; font-weight: 700; color: var(--bc-green); text-transform: uppercase; }
+  .standing-pill .team { font-size: 1rem; font-weight: 700; margin: 2px 0; }
+  .standing-pill .pts { font-size: 1.2rem; font-weight: 800; color: var(--bc-green-dark); }
+
+  .warn-badge {
+    display: inline-block;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .ok-badge {
+    display: inline-block;
+    background: #e8f5e9;
+    color: var(--bc-green);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .record-hint { font-size: 0.78rem; color: var(--muted); }
+  .placing-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+  .placing-item { background: #f8faf9; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+  .placing-item .pts-earned { font-size: 0.75rem; color: var(--bc-green); font-weight: 700; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--bc-green-dark); color: var(--bc-yellow);
+    padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.88rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: none; z-index: 999;
+  }
+
+  @media (max-width: 720px) { .swimmer-row { grid-template-columns: 1fr; } }
+  @media print {
+    nav.tabs, .header-actions, .archive-bar, button.no-print { display: none !important; }
+    .page { display: block !important; page-break-after: always; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>❄️ Benton Central Swim Relays 🎄</h1>
+    <p id="header-subtitle">Rensselaer Swim Relays • December 19, 2026 • Forest Green &amp; Gold Meet Tracker</p>
+  </div>
+  <div class="header-actions no-print">
+    <button class="btn-yellow" onclick="saveBackupJSON()">Save Backup (.json)</button>
+    <button class="btn-outline" onclick="document.getElementById('load-json-input').click()">Load Backup (.json)</button>
+    <input type="file" id="load-json-input" accept=".json" style="display:none" onchange="loadBackupJSON(event)">
+    <button class="btn-outline" onclick="exportToExcel()">Export CSV/Excel</button>
+    <button class="btn-outline" onclick="window.print()">Export / Print PDF</button>
+    <button class="btn-outline" onclick="resetAllData()">Reset</button>
+  </div>
+</header>
+
+<nav class="tabs no-print">
+  <button class="active" onclick="showTab('girls', this)">Girls Meet Sheet</button>
+  <button onclick="showTab('boys', this)">Boys Meet Sheet</button>
+  <button onclick="showTab('setup', this)">Meet Setup &amp; Roster</button>
+  <button onclick="showTab('records', this)">Relay Records</button>
+  <button onclick="showTab('highlights', this)">Highlights &amp; Standings</button>
+</nav>
+
+<main>
+  <!-- BUILT-IN SAVED MEETS ARCHIVE BAR -->
+  <div class="archive-bar no-print">
+    <div class="archive-bar-group">
+      <strong style="color:var(--bc-green);">Saved Meets Archive:</strong>
+      <select id="archive-select">
+        <option value="">-- Choose a saved meet --</option>
+      </select>
+      <button class="btn-green btn-sm" onclick="loadFromArchive()">Load</button>
+      <button class="btn-danger btn-sm" onclick="deleteFromArchive()">Delete</button>
+    </div>
+    <div class="archive-bar-group">
+      <input type="text" id="archive-name" placeholder="Meet name (e.g. 2026 Relays)" style="width:210px;">
+      <button class="btn-yellow btn-sm" onclick="saveToArchive()">Save Current Meet</button>
+    </div>
+  </div>
+
+  <!-- GIRLS MEET SHEET -->
+  <section id="tab-girls" class="page active">
+    <div class="card">
+      <div class="card-header"><h2>Girls Overall Team Standings</h2></div>
+      <div id="girls-standings" class="standings-grid"></div>
+    </div>
+    <div id="girls-events"></div>
+  </section>
+
+  <!-- BOYS MEET SHEET -->
+  <section id="tab-boys" class="page">
+    <div class="card">
+      <div class="card-header"><h2>Boys Overall Team Standings</h2></div>
+      <div id="boys-standings" class="standings-grid"></div>
+    </div>
+    <div id="boys-events"></div>
+  </section>
+
+  <!-- MEET SETUP & ROSTER -->
+  <section id="tab-setup" class="page">
+    <div class="card">
+      <div class="card-header"><h2>Meet Configuration</h2></div>
+      <div class="grid-3">
+        <div>
+          <label>Meet Date</label>
+          <input type="date" id="cfg-date" onchange="updateConfig()">
+        </div>
+        <div>
+          <label>Coaches' Meeting Time</label>
+          <input type="text" id="cfg-coaches" onchange="updateConfig()">
+        </div>
+        <div>
+          <label>Meet End Time (Year-by-Year Log)</label>
+          <input type="text" id="cfg-endtime" placeholder="e.g. 2:15 PM EST" onchange="updateConfig()">
+        </div>
+        <div>
+          <label>Benton Central Event 1 Starting Lane</label>
+          <select id="cfg-startlane" onchange="updateConfig()">
+            <option value="1">Lane 1</option>
+            <option value="2">Lane 2</option>
+            <option value="3">Lane 3</option>
+            <option value="4" selected>Lane 4</option>
+            <option value="5">Lane 5</option>
+            <option value="6">Lane 6</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label>Active Pool Lanes (Uncheck any unused lane)</label>
+        <div id="cfg-lanes" style="display:flex; gap:14px; flex-wrap:wrap; margin-top:6px;"></div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label>Scoring Points by Place</label>
+        <div id="cfg-scoring" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Add Swimmers (Individual, CSV Upload, or Paste from Sheet)</h2>
+        <button class="btn-outline-dark btn-sm" onclick="downloadSampleCSV()">⬇ Download Sample CSV</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:16px;">
+        <div style="flex:2; min-width:180px;">
+          <label>Swimmer Name</label>
+          <input type="text" id="new-swimmer-name" placeholder="Full Name">
+        </div>
+        <div style="width:110px;">
+          <label>Grade</label>
+          <select id="new-swimmer-grade">
+            <option>9</option><option>10</option><option>11</option><option>12</option>
+          </select>
+        </div>
+        <div style="width:120px;">
+          <label>Division</label>
+          <select id="new-swimmer-gender">
+            <option value="girls">Girls</option>
+            <option value="boys">Boys</option>
+          </select>
+        </div>
+        <button class="btn-green" onclick="addSwimmer()">+ Add Swimmer</button>
+      </div>
+
+      <div class="grid-2" style="padding-top:14px; border-top:1px dashed var(--border);">
+        <div>
+          <label>Upload Swimmers CSV (Format: Name, Grade, Division)</label>
+          <input type="file" id="csv-swimmer-input" accept=".csv,.txt" onchange="uploadSwimmersCSV(event)">
+        </div>
+        <div>
+          <label>Or Paste Directly from Google Sheets / Excel (tab or comma separated)</label>
+          <textarea id="paste-swimmers-box" rows="3" placeholder="Alex Johnson&#9;12&#9;Girls&#10;Ethan Brown&#9;11&#9;Boys"></textarea>
+          <button class="btn-green btn-sm" style="margin-top:6px;" onclick="importPastedSwimmers()">Import Pasted Swimmers</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h2>Swimmer Roster &amp; Event Matrix (Auto-Populated)</h2></div>
+      <div style="overflow-x:auto;">
+        <table id="roster-table">
+          <thead>
+            <tr>
+              <th>Name</th><th>Grade</th><th>Div</th>
+              <th>E1</th><th>E2</th><th>E3</th><th>E4</th><th>E5</th><th>E6</th><th>E7</th><th>E8</th><th>E9</th>
+              <th>Total</th><th>Status / Warning</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="roster-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELAY RECORDS -->
+  <section id="tab-records" class="page">
+    <div class="card">
+      <div class="card-header"><h2>Rensselaer Swim Relays — Meet Records</h2></div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Event</th><th>Boys Record</th><th>Girls Record</th></tr>
+          </thead>
+          <tbody id="records-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- HIGHLIGHTS & STANDINGS -->
+  <section id="tab-highlights" class="page">
+    <div class="card">
+      <div class="card-header"><h2>Meet Highlights &amp; Notes for Parents</h2></div>
+      <textarea id="meet-highlights" rows="6" placeholder="Enter meet highlights, personal bests, broken records, or notes for parents..." oninput="state.highlights = this.value; saveState();"></textarea>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><h2>Final Girls Standings</h2></div>
+        <div id="highlights-girls"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Final Boys Standings</h2></div>
+        <div id="highlights-boys"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const TEAMS = ['Benton Central', 'Kankakee Valley', 'Lowell', 'Rensselaer Central', 'Knox', 'South Newton'];
+const EVENTS = [
+  { id: 1, name: '200 Medley Relay', desc: '50 Back, 50 Breast, 50 Fly, 50 Free', legs: ['50 Back', '50 Breast', '50 Fly', '50 Free'], splitsPerLeg: [1,1,1,1], boysRec: '1:46.22 Rensselaer (2008)', girlsRec: '1:58.70 Rensselaer Central (2023)' },
+  { id: 2, name: '800 Free Relay', desc: '4 × 200 Free', legs: ['200 Free #1', '200 Free #2', '200 Free #3', '200 Free #4'], splitsPerLeg: [4,4,4,4], boysRec: '8:06.49 Rensselaer (2012)', girlsRec: '8:55.75 Kankakee Valley (2008)' },
+  { id: 3, name: '400 I.M. Relay', desc: '4 × 100 I.M.', legs: ['100 IM #1', '100 IM #2', '100 IM #3', '100 IM #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:06.59 Rensselaer (2009)', girlsRec: '4:25.42 Tipton (2022)' },
+  { id: 4, name: '200 Free Relay', desc: '4 × 50 Free', legs: ['50 Free #1', '50 Free #2', '50 Free #3', '50 Free #4'], splitsPerLeg: [1,1,1,1], boysRec: '1:35.05 Rensselaer (2013)', girlsRec: '1:46.92 Twin Lakes (1999)' },
+  { id: 5, name: '200 Butterfly Relay', desc: '4 × 50 Fly', legs: ['50 Fly #1', '50 Fly #2', '50 Fly #3', '50 Fly #4'], splitsPerLeg: [1,1,1,1], boysRec: '1:46.02 Rensselaer (2013)', girlsRec: '1:57.05 Tipton (2022)' },
+  { id: 6, name: '400 Free Relay', desc: '4 × 100 Free', legs: ['100 Free #1', '100 Free #2', '100 Free #3', '100 Free #4'], splitsPerLeg: [2,2,2,2], boysRec: '3:32.72 Rensselaer (2010)', girlsRec: '3:55.22 Twin Lakes (2000)' },
+  { id: 7, name: '500 Progressive Relay', desc: '50 - 100 - 150 - 200', legs: ['50', '100', '150', '200'], splitsPerLeg: [1,2,3,4], boysRec: '4:48.70 Rensselaer (2013)', girlsRec: '5:04.36 Benton Central (2007)' },
+  { id: 8, name: '400 Backstroke Relay', desc: '4 × 100 Back', legs: ['100 Back #1', '100 Back #2', '100 Back #3', '100 Back #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:01.28 Rensselaer (2012)', girlsRec: '4:21.58 Rensselaer Central (2017)' },
+  { id: 9, name: '400 Breaststroke Relay', desc: '4 × 100 Breast', legs: ['100 Breast #1', '100 Breast #2', '100 Breast #3', '100 Breast #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:43.26 Rensselaer (2007)', girlsRec: '4:55.20 Tipton (2022)' }
+];
+
+const RECORDS_FULL = [
+  ['200 Medley Relay', '1:46.22 Rensselaer (2008) — Kory Chapman, Kyle Whitaker, Casey Hooker, Ben Scheurich', '1:58.70 Rensselaer Central (2023) — Lilly Cook, Aubrey Geleott, Audrey Korniak, Maddie Kosiba'],
+  ['800 Free Relay', '8:06.49 Rensselaer (2012) — Connor Jackson, Parker Balvich, John Urbano, Jaydon Steele', '8:55.75 Kankakee Valley (2008) — Kaylie Fritts, Erin Hoffman, Kelsey Osburn, Breanne Chevrette'],
+  ['400 I.M. Relay', '4:06.59 Rensselaer (2009) — Ben Scheurich, Nathan Graves, Kory Chapman, Kyle Whitaker', '4:25.42 Tipton (2022) — Sophia Walker, Allie Hoover, Abbie Hoover, Ella Hare'],
+  ['200 Free Relay', '1:35.05 Rensselaer (2013) — Joel Walker, Nathan Ziese, Parker Balvich, Jaydon Steele', '1:46.92 Twin Lakes (1999) — Jessica Baril, Amy Kilmer, Katy Vogel, Kimbre Vogel'],
+  ['200 Butterfly Relay', '1:46.02 Rensselaer (2013) — John Urbano, Nathan Ziese, Joel Walker, Jaydon Steele', '1:57.05 Tipton (2022) — Sophia Walker, Lilly Tragesser, Allie Hoover, Ella Hare'],
+  ['400 Free Relay', '3:32.72 Rensselaer (2010) — Garrett Smith, Ben Phillips, Nathan Graves, Casey Hooker', '3:55.22 Twin Lakes (2000) — Katy Vogel, Ellen Mirzlack, Jessica Baril, Kimbre Vogel'],
+  ['500 Progressive Relay', '4:48.70 Rensselaer (2013) — Nathan Ziese, Joel Walker, Connor Jackson, Jaydon Steele', '5:04.36 Benton Central (2007) — Jaime Powell, Sarah Schutter, Mary Metzinger, Tori Taylor'],
+  ['400 Backstroke Relay', '4:01.28 Rensselaer (2012) — Nathan Ziese, John Urbano, Joel Walker, Jaydon Steele', '4:21.58 Rensselaer Central (2017) — Kennedy Miner, Elise Dobson, Katherine Lank, Sophia Michael'],
+  ['400 Breaststroke Relay', '4:43.26 Rensselaer (2007) — Kyle Whitaker, Nathan Graves, Ben Scheurich, Alex Scheurich', '4:55.20 Tipton (2022) — Sophia Walker, Allie Hoover, Ella Hare, Abbie Hoover']
+];
+
+const STORAGE_KEY = 'bc_swim_relays_v1';
+const ARCHIVE_KEY = 'bc_swim_relays_archive_v1';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+function createEmptyEventState() {
+  const obj = {};
+  EVENTS.forEach(ev => {
+    obj[ev.id] = {
+      scratched: false,
+      swimmers: ['', '', '', ''],
+      splits: ev.splitsPerLeg.map(n => Array(n).fill('')),
+      skipped: ev.splitsPerLeg.map(n => Array(n).fill(false)),
+      manualFinal: '',
+      placings: {}
+    };
+    TEAMS.forEach(t => { obj[ev.id].placings[t] = ''; });
+  });
+  return obj;
+}
+
+function defaultState() {
+  return {
+    config: {
+      date: '2026-12-19',
+      coachesTime: '9:45 AM EST / 8:45 AM Central',
+      endTime: '',
+      startLane: 4,
+      activeLanes: [true, true, true, true, true, true],
+      scoring: [12, 8, 6, 4, 2, 0]
+    },
+    swimmers: [],
+    girls: createEmptyEventState(),
+    boys: createEmptyEventState(),
+    highlights: ''
+  };
+}
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : defaultState();
+  } catch (e) { return defaultState(); }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// --- JSON BACKUP & LOAD ---
+function saveBackupJSON() {
+  const payload = JSON.stringify(state, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `BC_Swim_Relays_Backup_${state.config.date || 'meet'}.json`;
+  a.click();
+  showToast('Backup .json downloaded!');
+}
+
+function loadBackupJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.config || !parsed.girls || !parsed.boys) {
+        alert('Invalid backup file format.');
+        return;
+      }
+      state = parsed;
+      saveState();
+      renderAll();
+      showToast('Backup loaded successfully!');
+    } catch (err) {
+      alert('Could not read JSON backup file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// --- BUILT-IN SAVED MEETS ARCHIVE ---
+function getArchive() {
+  try { return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '{}'); }
+  catch (e) { return {}; }
+}
+function renderArchiveDropdown() {
+  const sel = document.getElementById('archive-select');
+  const arc = getArchive();
+  const keys = Object.keys(arc).sort();
+  sel.innerHTML = `<option value="">-- Choose a saved meet (${keys.length}) --</option>` +
+    keys.map(k => `<option value="${k}">${k} (${arc[k].config?.date || ''})</option>`).join('');
+}
+function saveToArchive() {
+  const nameInput = document.getElementById('archive-name');
+  const name = nameInput.value.trim() || `Relays ${state.config.date}`;
+  const arc = getArchive();
+  arc[name] = JSON.parse(JSON.stringify(state));
+  localStorage.setItem(ARCHIVE_KEY, JSON.stringify(arc));
+  nameInput.value = '';
+  renderArchiveDropdown();
+  showToast(`Saved "${name}" to archive!`);
+}
+function loadFromArchive() {
+  const key = document.getElementById('archive-select').value;
+  if (!key) return;
+  const arc = getArchive();
+  if (arc[key] && confirm(`Load saved meet "${key}"? Unsaved changes to the current view will be replaced.`)) {
+    state = JSON.parse(JSON.stringify(arc[key]));
+    saveState();
+    renderAll();
+    showToast(`Loaded "${key}"!`);
+  }
+}
+function deleteFromArchive() {
+  const key = document.getElementById('archive-select').value;
+  if (!key) return;
+  if (confirm(`Delete "${key}" from saved meets archive?`)) {
+    const arc = getArchive();
+    delete arc[key];
+    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(arc));
+    renderArchiveDropdown();
+    showToast(`Deleted "${key}".`);
+  }
+}
+
+// --- SAMPLE CSV & BULK SWIMMER IMPORT ---
+function downloadSampleCSV() {
+  const csv = [
+    'Name,Grade,Division',
+    'Alex Johnson,12,Girls',
+    'Maya Patel,11,Girls',
+    'Chloe Smith,10,Girls',
+    'Hannah Lee,9,Girls',
+    'Ethan Brown,12,Boys',
+    'Lucas Garcia,11,Boys',
+    'Noah Miller,10,Boys',
+    'Mason Davis,9,Boys'
+  ].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Benton_Central_Swimmers_Sample.csv';
+  a.click();
+  showToast('Sample CSV downloaded!');
+}
+
+function parseAndAddSwimmers(rawText) {
+  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let added = 0;
+  lines.forEach(line => {
+    const cols = line.includes('\t') ? line.split('\t') : line.split(',');
+    if (cols.length < 1) return;
+    const name = cols[0].replace(/^"|"$/g, '').trim();
+    if (!name || name.toLowerCase() === 'name') return;
+    const gradeRaw = (cols[1] || '9').replace(/^"|"$/g, '').trim();
+    const divRaw = (cols[2] || 'girls').replace(/^"|"$/g, '').trim().toLowerCase();
+    const gender = divRaw.startsWith('b') ? 'boys' : 'girls';
+    if (!state.swimmers.some(s => s.name.toLowerCase() === name.toLowerCase() && s.gender === gender)) {
+      state.swimmers.push({
+        id: 'sw_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+        name,
+        grade: gradeRaw || '9',
+        gender
+      });
+      added++;
+    }
+  });
+  saveState();
+  renderAll();
+  showToast(`Imported ${added} swimmer(s)!`);
+}
+
+function uploadSwimmersCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => parseAndAddSwimmers(e.target.result);
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function importPastedSwimmers() {
+  const box = document.getElementById('paste-swimmers-box');
+  if (!box.value.trim()) return;
+  parseAndAddSwimmers(box.value);
+  box.value = '';
+}
+
+// --- TIME HELPERS ---
+function formatSmartTime(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  const num = digits.padStart(3, '0');
+  const hundredths = num.slice(-2);
+  const rest = num.slice(0, -2);
+  if (rest.length <= 2) return `${parseInt(rest, 10)}.${hundredths}`;
+  const secs = rest.slice(-2);
+  const mins = parseInt(rest.slice(0, -2), 10);
+  return `${mins}:${secs}.${hundredths}`;
+}
+function timeToHundredths(str) {
+  if (!str) return null;
+  const s = String(str).trim();
+  if (!s) return null;
+  if (s.includes(':')) {
+    const [m, secPart] = s.split(':');
+    const sec = parseFloat(secPart);
+    if (isNaN(parseInt(m,10)) || isNaN(sec)) return null;
+    return Math.round((parseInt(m,10) * 60 + sec) * 100);
+  }
+  const val = parseFloat(s);
+  return isNaN(val) ? null : Math.round(val * 100);
+}
+function hundredthsToTime(h) {
+  if (h === null || isNaN(h)) return '';
+  const mins = Math.floor(h / 6000);
+  const rem = h % 6000;
+  const secs = Math.floor(rem / 100);
+  const hund = rem % 100;
+  if (mins > 0) return `${mins}:${String(secs).padStart(2,'0')}.${String(hund).padStart(2,'0')}`;
+  return `${secs}.${String(hund).padStart(2,'0')}`;
+}
+function laneForEvent(eventId) {
+  const start = parseInt(state.config.startLane, 10);
+  return ((start - 1 + (eventId - 1)) % 6) + 1;
+}
+
+function showTab(tabName, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
+function updateConfig() {
+  state.config.date = document.getElementById('cfg-date').value;
+  state.config.coachesTime = document.getElementById('cfg-coaches').value;
+  state.config.endTime = document.getElementById('cfg-endtime').value;
+  state.config.startLane = parseInt(document.getElementById('cfg-startlane').value, 10);
+  saveState();
+  renderAll();
+}
+function addSwimmer() {
+  const nameEl = document.getElementById('new-swimmer-name');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  state.swimmers.push({
+    id: 'sw_' + Date.now(),
+    name,
+    grade: document.getElementById('new-swimmer-grade').value,
+    gender: document.getElementById('new-swimmer-gender').value
+  });
+  nameEl.value = '';
+  saveState();
+  renderAll();
+}
+function removeSwimmer(id) {
+  state.swimmers = state.swimmers.filter(s => s.id !== id);
+  saveState();
+  renderAll();
+}
+function swapSwimmers(div, evId, idx, dir) {
+  const evData = state[div][evId];
+  const target = idx + dir;
+  if (target < 0 || target > 3) return;
+  [evData.swimmers[idx], evData.swimmers[target]] = [evData.swimmers[target], evData.swimmers[idx]];
+  saveState();
+  renderDivision(div);
+  renderRoster();
+}
+
+function renderRecords() {
+  document.getElementById('records-tbody').innerHTML = RECORDS_FULL.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+function renderSetup() {
+  document.getElementById('cfg-date').value = state.config.date;
+  document.getElementById('cfg-coaches').value = state.config.coachesTime;
+  document.getElementById('cfg-endtime').value = state.config.endTime;
+  document.getElementById('cfg-startlane').value = state.config.startLane;
+  document.getElementById('header-subtitle').textContent = `Rensselaer Swim Relays • ${state.config.date} • Coaches' Meeting: ${state.config.coachesTime}`;
+  document.getElementById('cfg-lanes').innerHTML = [0,1,2,3,4,5].map(i => `
+    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text);">
+      <input type="checkbox" ${state.config.activeLanes[i] ? 'checked' : ''} onchange="state.config.activeLanes[${i}]=this.checked;saveState();renderAll();"> Lane ${i+1}
+    </label>`).join('');
+  document.getElementById('cfg-scoring').innerHTML = state.config.scoring.map((pts, i) => `
+    <div>
+      <label>${i+1}${['st','nd','rd','th','th','th'][i]} Place</label>
+      <input type="number" value="${pts}" onchange="state.config.scoring[${i}]=parseInt(this.value||0,10);saveState();renderAll();">
+    </div>`).join('');
+  renderRoster();
+}
+function renderRoster() {
+  const tbody = document.getElementById('roster-tbody');
+  if (state.swimmers.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;color:var(--muted);">No swimmers added yet. Add individually, upload a CSV, or paste from Sheets above.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.swimmers.map(s => {
+    const divData = state[s.gender];
+    const entered = EVENTS.map(ev => divData[ev.id].swimmers.includes(s.name));
+    const total = entered.filter(Boolean).length;
+    let consec = false;
+    for (let i = 0; i < entered.length - 1; i++) {
+      if (entered[i] && entered[i+1]) consec = true;
+    }
+    const cells = entered.map(e => `<td style="text-align:center;font-weight:700;color:${e ? 'var(--bc-green)' : '#ccc'};">${e ? '✓' : '·'}</td>`).join('');
+    const badge = consec ? '<span class="warn-badge">⚠ Consecutive!</span>' : (total > 0 ? '<span class="ok-badge">OK</span>' : '');
+    return `<tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.grade}</td>
+      <td>${s.gender === 'girls' ? 'G' : 'B'}</td>
+      ${cells}
+      <td style="text-align:center;font-weight:700;">${total}</td>
+      <td>${badge}</td>
+      <td><button class="btn-danger btn-sm" onclick="removeSwimmer('${s.id}')">Remove</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function computeStandings(div) {
+  const totals = {};
+  TEAMS.forEach(t => { totals[t] = 0; });
+  EVENTS.forEach(ev => {
+    const evData = state[div][ev.id];
+    TEAMS.forEach(t => {
+      if (t === 'Benton Central' && evData.scratched) return;
+      const p = parseInt(evData.placings[t], 10);
+      if (p >= 1 && p <= 6) totals[t] += (state.config.scoring[p - 1] || 0);
+    });
+  });
+  return Object.entries(totals).sort((a,b) => b[1] - a[1]);
+}
+function renderStandingsHTML(div) {
+  return computeStandings(div).map(([team, pts], idx) => `
+    <div class="standing-pill ${idx === 0 ? 'first' : ''}">
+      <div class="place">${idx+1}${idx===0?'st':idx===1?'nd':idx===2?'rd':'th'} Place</div>
+      <div class="team">${team}</div>
+      <div class="pts">${pts} pts</div>
+    </div>`).join('');
+}
+function renderDivision(div) {
+  const container = document.getElementById(div + '-events');
+  document.getElementById(div + '-standings').innerHTML = renderStandingsHTML(div);
+  const roster = state.swimmers.filter(s => s.gender === div);
+  container.innerHTML = EVENTS.map(ev => {
+    const evData = state[div][ev.id];
+    const lane = laneForEvent(ev.id);
+    const laneActive = state.config.activeLanes[lane - 1];
+    let totalH = 0, hasMissing = false, anyEntered = false;
+    evData.splits.forEach((legSplits, lIdx) => {
+      legSplits.forEach((sp, sIdx) => {
+        if (evData.skipped[lIdx][sIdx]) return;
+        const h = timeToHundredths(sp);
+        if (h !== null) { totalH += h; anyEntered = true; } else { hasMissing = true; }
+      });
+    });
+    const autoFinal = anyEntered ? hundredthsToTime(totalH) : '';
+    const displayFinal = evData.manualFinal || autoFinal;
+    const rowsHTML = ev.legs.map((legName, lIdx) => {
+      const options = `<option value="">-- Select --</option>` + roster.map(r => `<option value="${r.name}" ${evData.swimmers[lIdx] === r.name ? 'selected' : ''}>${r.name} (${r.grade})</option>`).join('');
+      const splitsHTML = evData.splits[lIdx].map((sp, sIdx) => {
+        const isSkipped = evData.skipped[lIdx][sIdx];
+        const isMissing = evData.manualFinal && !sp && !isSkipped;
+        return `<div class="split-box">
+          <input type="text" value="${sp}" placeholder="Split ${sIdx+1}" class="${isMissing ? 'missing' : ''} ${isSkipped ? 'skipped' : ''}"
+            ${isSkipped ? 'disabled' : ''}
+            onchange="state['${div}'][${ev.id}].splits[${lIdx}][${sIdx}]=formatSmartTime(this.value);saveState();renderDivision('${div}');">
+          <button class="btn-outline btn-sm no-print" style="color:var(--text);border-color:var(--border);"
+            onclick="state['${div}'][${ev.id}].skipped[${lIdx}][${sIdx}]=!state['${div}'][${ev.id}].skipped[${lIdx}][${sIdx}];saveState();renderDivision('${div}');">Skip</button>
+        </div>`;
+      }).join('');
+      return `<div class="swimmer-row">
+        <div><strong>${legName}</strong></div>
+        <div><select onchange="state['${div}'][${ev.id}].swimmers[${lIdx}]=this.value;saveState();renderRoster();">${options}</select></div>
+        <div class="splits-wrap">${splitsHTML}</div>
+        <div class="no-print" style="display:flex;gap:4px;justify-content:flex-end;">
+          <button class="btn-outline btn-sm" style="color:var(--bc-green);border-color:var(--bc-green);" onclick="swapSwimmers('${div}',${ev.id},${lIdx},-1)">↑</button>
+          <button class="btn-outline btn-sm" style="color:var(--bc-green);border-color:var(--bc-green);" onclick="swapSwimmers('${div}',${ev.id},${lIdx},1)">↓</button>
+        </div>
+      </div>`;
+    }).join('');
+    const placingsHTML = TEAMS.map(t => {
+      const p = evData.placings[t] || '';
+      const pts = (t === 'Benton Central' && evData.scratched) ? 0 : (p >= 1 && p <= 6 ? state.config.scoring[p-1] : 0);
+      return `<div class="placing-item">
+        <label>${t}</label>
+        <select onchange="state['${div}'][${ev.id}].placings['${t}']=this.value;saveState();renderDivision('${div}');renderHighlights();">
+          <option value="">—</option>
+          ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${String(p)===String(n)?'selected':''}>${n}${n===1?'st':n===2?'nd':n===3?'rd':'th'}</option>`).join('')}
+        </select>
+        <div class="pts-earned">${pts} pts</div>
+      </div>`;
+    }).join('');
+    const breakHTML = ev.id === 5 ? `<div class="break-banner">🎄 10-MINUTE WARM-UP BREAK ❄️</div>` : '';
+    return `${breakHTML}<div class="card">
+      <div class="card-header">
+        <div>
+          <h2>Event ${ev.id}: ${ev.name} <span style="font-weight:400;font-size:0.85rem;color:var(--muted);">(${ev.desc})</span></h2>
+          <div class="record-hint">Record: ${div === 'boys' ? ev.boysRec : ev.girlsRec}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <label class="no-print" style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--danger);">
+            <input type="checkbox" ${evData.scratched ? 'checked' : ''} onchange="state['${div}'][${ev.id}].scratched=this.checked;saveState();renderDivision('${div}');"> SCRATCH (0 pts)
+          </label>
+          <span class="lane-badge">BC Lane ${lane}${laneActive ? '' : ' (Unused)'}</span>
+        </div>
+      </div>
+      <div class="${evData.scratched ? 'scratched-overlay' : ''}">
+        ${rowsHTML}
+        <div class="final-time-box">
+          <label>FINAL TIME:</label>
+          <input type="text" class="final-time-input" value="${evData.scratched ? 'SCR' : displayFinal}" placeholder="0:00.00"
+            onchange="state['${div}'][${ev.id}].manualFinal=formatSmartTime(this.value);saveState();renderDivision('${div}');">
+          ${evData.manualFinal && hasMissing ? '<span class="warn-badge">Missing splits highlighted in red above</span>' : ''}
+        </div>
+      </div>
+      <div class="placing-row">${placingsHTML}</div>
+    </div>`;
+  }).join('');
+}
+function renderHighlights() {
+  document.getElementById('meet-highlights').value = state.highlights || '';
+  document.getElementById('highlights-girls').innerHTML = '<div class="standings-grid">' + renderStandingsHTML('girls') + '</div>';
+  document.getElementById('highlights-boys').innerHTML = '<div class="standings-grid">' + renderStandingsHTML('boys') + '</div>';
+}
+function renderAll() {
+  renderArchiveDropdown();
+  renderSetup();
+  renderDivision('girls');
+  renderDivision('boys');
+  renderRecords();
+  renderHighlights();
+}
+function exportToExcel() {
+  let csv = `Benton Central Swim Relays Results,${state.config.date}\n`;
+  csv += `Coaches Meeting,${state.config.coachesTime},End Time,${state.config.endTime}\n\n`;
+  ['girls','boys'].forEach(div => {
+    csv += `${div.toUpperCase()} STANDINGS\nTeam,Points\n`;
+    computeStandings(div).forEach(([t,p]) => { csv += `"${t}",${p}\n`; });
+    csv += `\n${div.toUpperCase()} EVENTS\nEvent,BC Lane,Swimmers,Final Time,Scratched\n`;
+    EVENTS.forEach(ev => {
+      const d = state[div][ev.id];
+      csv += `"${ev.id}. ${ev.name}",${laneForEvent(ev.id)},"${d.swimmers.filter(Boolean).join(' / ')}","${d.scratched?'SCR':(d.manualFinal||'')}",${d.scratched?'YES':'NO'}\n`;
+    });
+    csv += '\n';
+  });
+  csv += `HIGHLIGHTS\n"${(state.highlights||'').replace(/"/g,'""')}"\n`;
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `BC_Swim_Relays_${state.config.date}.csv`;
+  a.click();
+}
+function resetAllData() {
+  if (confirm('Reset all current meet data?')) {
+    state = defaultState();
+    saveState();
+    renderAll();
+  }
+}
+renderAll();
+</script>
+</body>
+</html>
