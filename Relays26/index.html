@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Benton Central Swim Relays – Meet Tracker (v5)</title>
+<title>Benton Central Swim Relays – Meet Tracker (v6)</title>
 <style>
   :root {
     --bc-green: #14452f;
@@ -26,7 +26,7 @@
   header {
     background: linear-gradient(135deg, var(--bc-green-dark) 0%, var(--bc-green) 60%, var(--bc-green-light) 100%);
     color: #fff;
-    padding: 18px 24px;
+    padding: 16px 24px;
     border-bottom: 4px solid var(--bc-yellow);
     display: flex;
     flex-wrap: wrap;
@@ -34,26 +34,27 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .brand h1 { font-size: 1.5rem; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
-  .brand p { color: var(--bc-yellow); font-size: 0.9rem; margin-top: 2px; font-weight: 500; }
-  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .brand h1 { font-size: 1.45rem; letter-spacing: 0.3px; display: flex; align-items: center; gap: 10px; }
+  .brand p { color: var(--bc-yellow); font-size: 0.88rem; margin-top: 2px; font-weight: 500; }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
   button {
     cursor: pointer;
     border: none;
     border-radius: 6px;
-    padding: 8px 13px;
+    padding: 7px 12px;
     font-weight: 600;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     transition: opacity 0.15s, transform 0.1s;
   }
   button:hover { opacity: 0.92; }
   button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn-yellow { background: var(--bc-yellow); color: var(--bc-green-dark); }
   .btn-green { background: var(--bc-green); color: #fff; }
   .btn-outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.5); }
   .btn-outline-dark { background: #fff; color: var(--bc-green); border: 1px solid var(--bc-green); }
   .btn-danger { background: var(--danger); color: #fff; }
-  .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
+  .btn-sm { padding: 4px 8px; font-size: 0.77rem; }
 
   nav.tabs {
     display: flex;
@@ -66,8 +67,8 @@
     background: transparent;
     color: rgba(255,255,255,0.8);
     border-radius: 8px 8px 0 0;
-    padding: 12px 18px;
-    font-size: 0.92rem;
+    padding: 11px 16px;
+    font-size: 0.9rem;
     border-bottom: 3px solid transparent;
   }
   nav.tabs button.active {
@@ -76,7 +77,7 @@
     border-bottom: 3px solid var(--bc-yellow);
   }
 
-  main { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+  main { max-width: 1320px; margin: 18px auto; padding: 0 16px; }
   .page { display: none; }
   .page.active { display: block; }
 
@@ -84,8 +85,8 @@
     background: #eef5f1;
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 14px;
-    margin-bottom: 16px;
+    padding: 9px 14px;
+    margin-bottom: 14px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -93,15 +94,20 @@
     justify-content: space-between;
   }
   .archive-bar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .archive-bar select { width: auto; min-width: 220px; }
+  .archive-bar select { width: auto; min-width: 210px; }
 
   .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 18px;
-    margin-bottom: 18px;
+    padding: 16px;
+    margin-bottom: 16px;
     box-shadow: 0 2px 6px rgba(20,69,47,0.05);
+    transition: box-shadow 0.3s, border-color 0.3s;
+  }
+  .card.flash-highlight {
+    border: 2.5px solid var(--bc-gold);
+    box-shadow: 0 0 18px rgba(212,160,23,0.45);
   }
   .card-header {
     display: flex;
@@ -110,18 +116,28 @@
     align-items: center;
     gap: 10px;
     border-bottom: 2px solid var(--bc-yellow);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
+    padding-bottom: 9px;
+    margin-bottom: 12px;
   }
-  .card-header h2 { color: var(--bc-green); font-size: 1.15rem; }
+  .card-header h2 { color: var(--bc-green); font-size: 1.12rem; }
   .card-header .lane-badge {
     background: var(--bc-green);
     color: var(--bc-yellow);
     padding: 4px 12px;
     border-radius: 20px;
-    font-size: 0.85rem;
+    font-size: 0.83rem;
     font-weight: 700;
   }
+  .switch-gender-btn {
+    background: #eef5f1;
+    color: var(--bc-green);
+    border: 1px solid var(--bc-green);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .switch-gender-btn:hover { background: var(--bc-green); color: #fff; }
 
   .break-banner {
     background: linear-gradient(90deg, var(--christmas-red), var(--bc-green));
@@ -130,7 +146,7 @@
     padding: 10px;
     border-radius: 8px;
     font-weight: 700;
-    margin: 16px 0;
+    margin: 14px 0;
     letter-spacing: 1px;
   }
 
@@ -140,49 +156,62 @@
   label { font-size: 0.82rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
   input[type="text"], input[type="date"], input[type="number"], select, textarea {
     width: 100%;
-    padding: 7px 10px;
+    padding: 6px 9px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     background: #fff;
   }
   input:focus, select:focus, textarea:focus { outline: none; border-color: var(--bc-green); box-shadow: 0 0 0 2px rgba(20,69,47,0.12); }
 
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-  th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { border: 1px solid var(--border); padding: 6px 7px; text-align: left; vertical-align: middle; }
   th { background: var(--bc-green); color: #fff; font-weight: 600; }
   tr:nth-child(even) td { background: #f9fbfa; }
 
   .swimmer-row {
     display: grid;
-    grid-template-columns: 110px 210px 1fr 90px;
-    gap: 10px;
+    grid-template-columns: 105px 225px 1fr 110px 76px;
+    gap: 8px;
     align-items: center;
     padding: 8px 0;
     border-bottom: 1px dashed var(--border);
   }
   .swimmer-row:last-child { border-bottom: none; }
-  .splits-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .split-box { display: flex; align-items: center; gap: 3px; }
-  .split-box input { width: 82px; text-align: center; font-family: monospace; font-weight: 600; }
+  .splits-wrap { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .split-box { display: flex; align-items: center; gap: 2px; }
+  .split-box input { width: 76px; text-align: center; font-family: monospace; font-weight: 600; }
   .split-box input.missing { border-color: var(--danger); background: var(--danger-bg); }
   .split-box input.skipped { background: #ececec; color: #777; text-decoration: line-through; }
+
+  .leg-total-pill {
+    font-family: monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--bc-green-dark);
+    background: #eef5f1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 7px;
+    text-align: center;
+  }
+  .leg-total-pill small { display: block; font-size: 0.67rem; font-weight: 600; color: var(--muted); font-family: inherit; }
 
   .final-time-box {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     background: #eef5f1;
     border: 2px solid var(--bc-green);
     padding: 10px 14px;
     border-radius: 8px;
     margin-top: 12px;
   }
-  .final-time-box label { margin: 0; color: var(--bc-green-dark); font-size: 0.9rem; font-weight: 700; }
+  .final-time-box label { margin: 0; color: var(--bc-green-dark); font-size: 0.88rem; font-weight: 700; }
   .final-time-input {
-    width: 140px !important;
-    font-size: 1.35rem !important;
+    width: 132px !important;
+    font-size: 1.25rem !important;
     font-weight: 800 !important;
     font-family: monospace;
     text-align: center;
@@ -202,8 +231,8 @@
   }
   .standing-pill.first { border: 2px solid var(--bc-gold); background: #fffdf2; }
   .standing-pill .place { font-size: 0.78rem; font-weight: 700; color: var(--bc-green); text-transform: uppercase; }
-  .standing-pill .team { font-size: 1rem; font-weight: 700; margin: 2px 0; }
-  .standing-pill .pts { font-size: 1.2rem; font-weight: 800; color: var(--bc-green-dark); }
+  .standing-pill .team { font-size: 0.98rem; font-weight: 700; margin: 2px 0; }
+  .standing-pill .pts { font-size: 1.18rem; font-weight: 800; color: var(--bc-green-dark); }
 
   .warn-badge {
     display: inline-block;
@@ -225,17 +254,60 @@
     font-weight: 700;
   }
   .record-hint { font-size: 0.78rem; color: var(--muted); }
-  .placing-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
-  .placing-item { background: #f8faf9; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
-  .placing-item .pts-earned { font-size: 0.75rem; color: var(--bc-green); font-weight: 700; }
+  .placing-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; }
+  .placing-item {
+    background: #f8faf9;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .placing-item.team-scratched {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    opacity: 0.85;
+  }
+  .placing-item .lane-tag {
+    display: inline-block;
+    background: var(--bc-green);
+    color: var(--bc-yellow);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-bottom: 3px;
+  }
+  .placing-item .pts-earned { font-size: 0.75rem; color: var(--bc-green); font-weight: 700; margin-top: 2px; }
+  .placing-item .scr-mini {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    color: var(--danger);
+    font-weight: 600;
+    margin-top: 3px;
+    cursor: pointer;
+  }
   .toast {
     position: fixed; bottom: 20px; right: 20px;
     background: var(--bc-green-dark); color: var(--bc-yellow);
     padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.88rem;
     box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: none; z-index: 999;
   }
+  .team-config-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 110px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
 
-  @media (max-width: 720px) { .swimmer-row { grid-template-columns: 1fr; } }
+  @media (max-width: 980px) {
+    .placing-row { grid-template-columns: repeat(3, 1fr); }
+    .swimmer-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .placing-row { grid-template-columns: repeat(2, 1fr); }
+  }
   @media print {
     nav.tabs, .header-actions, .archive-bar, button.no-print { display: none !important; }
     .page { display: block !important; page-break-after: always; }
@@ -251,6 +323,8 @@
     <p id="header-subtitle">Rensselaer Swim Relays • December 19, 2026 • Forest Green &amp; Gold Meet Tracker</p>
   </div>
   <div class="header-actions no-print">
+    <button class="btn-outline" id="btn-undo" onclick="undo()" title="Undo last change" disabled>↶ Undo</button>
+    <button class="btn-outline" id="btn-redo" onclick="redo()" title="Redo change" disabled>↷ Redo</button>
     <button class="btn-yellow" onclick="saveBackupJSON()">Download Full Backup (.json)</button>
     <button class="btn-outline" onclick="document.getElementById('load-json-input').click()">Upload Backup (.json)</button>
     <input type="file" id="load-json-input" accept=".json,application/json,.txt,*/*" style="display:none" onchange="loadBackupJSON(event)">
@@ -263,11 +337,11 @@
 </header>
 
 <nav class="tabs no-print">
-  <button class="active" onclick="showTab('girls', this)">Girls Meet Sheet</button>
-  <button onclick="showTab('boys', this)">Boys Meet Sheet</button>
-  <button onclick="showTab('setup', this)">Meet Setup &amp; Roster</button>
-  <button onclick="showTab('records', this)">Relay Records</button>
-  <button onclick="showTab('highlights', this)">Highlights &amp; Standings</button>
+  <button id="tab-btn-girls" class="active" onclick="showTab('girls', this)">Girls Meet Sheet</button>
+  <button id="tab-btn-boys" onclick="showTab('boys', this)">Boys Meet Sheet</button>
+  <button id="tab-btn-setup" onclick="showTab('setup', this)">Meet Setup &amp; Roster</button>
+  <button id="tab-btn-records" onclick="showTab('records', this)">Relay Records</button>
+  <button id="tab-btn-highlights" onclick="showTab('highlights', this)">Highlights &amp; Standings</button>
 </nav>
 
 <main>
@@ -323,14 +397,10 @@
           <input type="text" id="cfg-endtime" placeholder="e.g. 2:15 PM EST" onchange="updateConfig()">
         </div>
         <div>
-          <label>Benton Central Event 1 Starting Lane</label>
-          <select id="cfg-startlane" onchange="updateConfig()">
-            <option value="1">Lane 1</option>
-            <option value="2">Lane 2</option>
-            <option value="3">Lane 3</option>
-            <option value="4" selected>Lane 4</option>
-            <option value="5">Lane 5</option>
-            <option value="6">Lane 6</option>
+          <label>Event Numbering Format</label>
+          <select id="cfg-evnum" onchange="updateConfig()">
+            <option value="same">Same per Gender (Girls 1–9, Boys 1–9)</option>
+            <option value="oddeven">Odd/Even Combined (Girls Odd 1,3..17 / Boys Even 2,4..18)</option>
           </select>
         </div>
       </div>
@@ -344,6 +414,14 @@
         <label>Scoring Points by Place</label>
         <div id="cfg-scoring" style="display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; margin-top:6px;"></div>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Teams Attending &amp; Initial Event 1 Lane Assignments</h2>
+        <span style="font-size:0.8rem;color:var(--muted);">Automatically ordered by Event 1 Lane • Teams rotate up 1 lane each event</span>
+      </div>
+      <div id="cfg-teams-list"></div>
     </div>
 
     <div class="card">
@@ -386,16 +464,13 @@
     </div>
 
     <div class="card">
-      <div class="card-header"><h2>Swimmer Roster &amp; Event Matrix (Auto-Populated)</h2></div>
+      <div class="card-header">
+        <h2>Swimmer Roster &amp; Event Matrix (Auto-Populated)</h2>
+        <button id="btn-toggle-remove" class="btn-outline-dark btn-sm" onclick="toggleRemoveMode()">🔒 Enable Remove Athlete</button>
+      </div>
       <div style="overflow-x:auto;">
         <table id="roster-table">
-          <thead>
-            <tr>
-              <th>Name</th><th>Grade</th><th>Div</th>
-              <th>E1</th><th>E2</th><th>E3</th><th>E4</th><th>E5</th><th>E6</th><th>E7</th><th>E8</th><th>E9</th>
-              <th>Total</th><th>Status / Warning</th><th>Action</th>
-            </tr>
-          </thead>
+          <thead id="roster-thead"></thead>
           <tbody id="roster-tbody"></tbody>
         </table>
       </div>
@@ -421,7 +496,7 @@
   <section id="tab-highlights" class="page">
     <div class="card">
       <div class="card-header"><h2>Meet Highlights &amp; Notes for Parents</h2></div>
-      <textarea id="meet-highlights" rows="6" placeholder="Enter meet highlights, personal bests, broken records, or notes for parents..." oninput="state.highlights = this.value; saveState();"></textarea>
+      <textarea id="meet-highlights" rows="6" placeholder="Enter meet highlights, personal bests, broken records, or notes for parents..." oninput="pushHistory(); state.highlights = this.value; saveState();"></textarea>
     </div>
     <div class="grid-2">
       <div class="card">
@@ -439,17 +514,25 @@
 <div id="toast" class="toast"></div>
 
 <script>
-const TEAMS = ['Benton Central', 'Kankakee Valley', 'Lowell', 'Rensselaer Central', 'Knox', 'South Newton'];
+const DEFAULT_TEAMS = [
+  { id: 't1', name: 'Kankakee Valley', startLane: 1 },
+  { id: 't2', name: 'Lowell', startLane: 2 },
+  { id: 't3', name: 'Rensselaer Central', startLane: 3 },
+  { id: 't4', name: 'Benton Central', startLane: 4 },
+  { id: 't5', name: 'Knox', startLane: 5 },
+  { id: 't6', name: 'South Newton', startLane: 6 }
+];
+
 const EVENTS = [
-  { id: 1, name: '200 Medley Relay', desc: '50 Back, 50 Breast, 50 Fly, 50 Free', legs: ['50 Back', '50 Breast', '50 Fly', '50 Free'], splitsPerLeg: [1,1,1,1], boysRec: '1:46.22 Rensselaer (2008)', girlsRec: '1:58.70 Rensselaer Central (2023)' },
-  { id: 2, name: '800 Free Relay', desc: '4 × 200 Free', legs: ['200 Free #1', '200 Free #2', '200 Free #3', '200 Free #4'], splitsPerLeg: [4,4,4,4], boysRec: '8:06.49 Rensselaer (2012)', girlsRec: '8:55.75 Kankakee Valley (2008)' },
-  { id: 3, name: '400 I.M. Relay', desc: '4 × 100 I.M.', legs: ['100 IM #1', '100 IM #2', '100 IM #3', '100 IM #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:06.59 Rensselaer (2009)', girlsRec: '4:25.42 Tipton (2022)' },
-  { id: 4, name: '200 Free Relay', desc: '4 × 50 Free', legs: ['50 Free #1', '50 Free #2', '50 Free #3', '50 Free #4'], splitsPerLeg: [1,1,1,1], boysRec: '1:35.05 Rensselaer (2013)', girlsRec: '1:46.92 Twin Lakes (1999)' },
-  { id: 5, name: '200 Butterfly Relay', desc: '4 × 50 Fly', legs: ['50 Fly #1', '50 Fly #2', '50 Fly #3', '50 Fly #4'], splitsPerLeg: [1,1,1,1], boysRec: '1:46.02 Rensselaer (2013)', girlsRec: '1:57.05 Tipton (2022)' },
-  { id: 6, name: '400 Free Relay', desc: '4 × 100 Free', legs: ['100 Free #1', '100 Free #2', '100 Free #3', '100 Free #4'], splitsPerLeg: [2,2,2,2], boysRec: '3:32.72 Rensselaer (2010)', girlsRec: '3:55.22 Twin Lakes (2000)' },
-  { id: 7, name: '500 Progressive Relay', desc: '50 - 100 - 150 - 200', legs: ['50', '100', '150', '200'], splitsPerLeg: [1,2,3,4], boysRec: '4:48.70 Rensselaer (2013)', girlsRec: '5:04.36 Benton Central (2007)' },
-  { id: 8, name: '400 Backstroke Relay', desc: '4 × 100 Back', legs: ['100 Back #1', '100 Back #2', '100 Back #3', '100 Back #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:01.28 Rensselaer (2012)', girlsRec: '4:21.58 Rensselaer Central (2017)' },
-  { id: 9, name: '400 Breaststroke Relay', desc: '4 × 100 Breast', legs: ['100 Breast #1', '100 Breast #2', '100 Breast #3', '100 Breast #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:43.26 Rensselaer (2007)', girlsRec: '4:55.20 Tipton (2022)' }
+  { id: 1, name: '200 Medley Relay', shortName: '200 Medley', desc: '50 Back, 50 Breast, 50 Fly, 50 Free', legs: ['50 Back', '50 Breast', '50 Fly', '50 Free'], splitsPerLeg: [1,1,1,1], boysRec: '1:46.22 Rensselaer (2008)', girlsRec: '1:58.70 Rensselaer Central (2023)' },
+  { id: 2, name: '800 Free Relay', shortName: '800 Free', desc: '4 × 200 Free', legs: ['200 Free #1', '200 Free #2', '200 Free #3', '200 Free #4'], splitsPerLeg: [4,4,4,4], boysRec: '8:06.49 Rensselaer (2012)', girlsRec: '8:55.75 Kankakee Valley (2008)' },
+  { id: 3, name: '400 I.M. Relay', shortName: '400 IM', desc: '4 × 100 I.M.', legs: ['100 IM #1', '100 IM #2', '100 IM #3', '100 IM #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:06.59 Rensselaer (2009)', girlsRec: '4:25.42 Tipton (2022)' },
+  { id: 4, name: '200 Free Relay', shortName: '200 Free', desc: '4 × 50 Free', legs: ['50 Free #1', '50 Free #2', '50 Free #3', '50 Free #4'], splitsPerLeg: [1,1,1,1], boysRec: '1:35.05 Rensselaer (2013)', girlsRec: '1:46.92 Twin Lakes (1999)' },
+  { id: 5, name: '200 Butterfly Relay', shortName: '200 Fly', desc: '4 × 50 Fly', legs: ['50 Fly #1', '50 Fly #2', '50 Fly #3', '50 Fly #4'], splitsPerLeg: [1,1,1,1], boysRec: '1:46.02 Rensselaer (2013)', girlsRec: '1:57.05 Tipton (2022)' },
+  { id: 6, name: '400 Free Relay', shortName: '400 Free', desc: '4 × 100 Free', legs: ['100 Free #1', '100 Free #2', '100 Free #3', '100 Free #4'], splitsPerLeg: [2,2,2,2], boysRec: '3:32.72 Rensselaer (2010)', girlsRec: '3:55.22 Twin Lakes (2000)' },
+  { id: 7, name: '500 Progressive Relay', shortName: '500 Prog', desc: '50 - 100 - 150 - 200', legs: ['50', '100', '150', '200'], splitsPerLeg: [1,2,3,4], boysRec: '4:48.70 Rensselaer (2013)', girlsRec: '5:04.36 Benton Central (2007)' },
+  { id: 8, name: '400 Backstroke Relay', shortName: '400 Back', desc: '4 × 100 Back', legs: ['100 Back #1', '100 Back #2', '100 Back #3', '100 Back #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:01.28 Rensselaer (2012)', girlsRec: '4:21.58 Rensselaer Central (2017)' },
+  { id: 9, name: '400 Breaststroke Relay', shortName: '400 Breast', desc: '4 × 100 Breast', legs: ['100 Breast #1', '100 Breast #2', '100 Breast #3', '100 Breast #4'], splitsPerLeg: [2,2,2,2], boysRec: '4:43.26 Rensselaer (2007)', girlsRec: '4:55.20 Tipton (2022)' }
 ];
 
 const RECORDS_FULL = [
@@ -464,14 +547,55 @@ const RECORDS_FULL = [
   ['400 Breaststroke Relay', '4:43.26 Rensselaer (2007) — Kyle Whitaker, Nathan Graves, Ben Scheurich, Alex Scheurich', '4:55.20 Tipton (2022) — Sophia Walker, Allie Hoover, Ella Hare, Abbie Hoover']
 ];
 
-const STORAGE_KEY = 'bc_swim_relays_v1';
+const STORAGE_KEY = 'bc_swim_relays_v6';
 const ARCHIVE_KEY = 'bc_swim_relays_archive_v1';
+
+// --- UNDO / REDO ---
+let undoStack = [];
+let redoStack = [];
+let removeEnabled = false;
+
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+function pushHistory() {
+  undoStack.push(clone(state));
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack = [];
+  updateUndoRedoButtons();
+}
+
+function updateUndoRedoButtons() {
+  const u = document.getElementById('btn-undo');
+  const r = document.getElementById('btn-redo');
+  if (u) u.disabled = undoStack.length === 0;
+  if (r) r.disabled = redoStack.length === 0;
+}
+
+function undo() {
+  if (undoStack.length === 0) return;
+  redoStack.push(clone(state));
+  state = undoStack.pop();
+  saveState();
+  renderAll();
+  updateUndoRedoButtons();
+  showToast('Undid last change');
+}
+
+function redo() {
+  if (redoStack.length === 0) return;
+  undoStack.push(clone(state));
+  state = redoStack.pop();
+  saveState();
+  renderAll();
+  updateUndoRedoButtons();
+  showToast('Redid change');
+}
 
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.style.display = 'block';
-  setTimeout(() => { t.style.display = 'none'; }, 2600);
+  setTimeout(() => { t.style.display = 'none'; }, 2400);
 }
 
 function createEmptyEventState() {
@@ -483,9 +607,13 @@ function createEmptyEventState() {
       splits: ev.splitsPerLeg.map(n => Array(n).fill('')),
       skipped: ev.splitsPerLeg.map(n => Array(n).fill(false)),
       manualFinal: '',
-      placings: {}
+      placings: {},
+      teamScratched: {}
     };
-    TEAMS.forEach(t => { obj[ev.id].placings[t] = ''; });
+    DEFAULT_TEAMS.forEach(t => {
+      obj[ev.id].placings[t.id] = '';
+      obj[ev.id].teamScratched[t.id] = false;
+    });
   });
   return obj;
 }
@@ -496,10 +624,11 @@ function defaultState() {
       date: '2026-12-19',
       coachesTime: '9:45 AM EST / 8:45 AM Central',
       endTime: '',
-      startLane: 4,
+      eventNumberFormat: 'same', // 'same' or 'oddeven'
       activeLanes: [true, true, true, true, true, true],
       scoring: [12, 8, 6, 4, 2, 0]
     },
+    teams: clone(DEFAULT_TEAMS),
     swimmers: [],
     girls: createEmptyEventState(),
     boys: createEmptyEventState(),
@@ -507,22 +636,70 @@ function defaultState() {
   };
 }
 
+function migrateState(s) {
+  if (!s.config) s.config = defaultState().config;
+  if (!s.config.eventNumberFormat) s.config.eventNumberFormat = 'same';
+  if (!s.teams || !Array.isArray(s.teams) || s.teams.length === 0) {
+    s.teams = clone(DEFAULT_TEAMS);
+  }
+  ['girls','boys'].forEach(div => {
+    if (!s[div]) s[div] = createEmptyEventState();
+    EVENTS.forEach(ev => {
+      if (!s[div][ev.id]) s[div][ev.id] = createEmptyEventState()[ev.id];
+      const ed = s[div][ev.id];
+      if (!ed.teamScratched) ed.teamScratched = {};
+      if (!ed.placings) ed.placings = {};
+      s.teams.forEach(t => {
+        // Migrate old name-keyed placings if present
+        if (ed.placings[t.id] === undefined) {
+          ed.placings[t.id] = ed.placings[t.name] !== undefined ? ed.placings[t.name] : '';
+        }
+        if (ed.teamScratched[t.id] === undefined) {
+          ed.teamScratched[t.id] = (t.name === 'Benton Central' && ed.scratched) ? true : false;
+        }
+      });
+    });
+  });
+  return s;
+}
+
 let state = loadState();
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : defaultState();
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bc_swim_relays_v1');
+    return raw ? migrateState(JSON.parse(raw)) : defaultState();
   } catch (e) { return defaultState(); }
 }
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-// --- JSON BACKUP & LOAD (Current Meet + Full Saved Archive) ---
+// --- EVENT NUMBERING & LANE HELPERS ---
+function displayEventNumber(div, evId) {
+  if (state.config.eventNumberFormat === 'oddeven') {
+    return div === 'girls' ? (evId * 2 - 1) : (evId * 2);
+  }
+  return evId;
+}
+
+function getTeamLaneForEvent(team, evId) {
+  const start = parseInt(team.startLane, 10) || 1;
+  return ((start - 1 + (evId - 1)) % 6) + 1;
+}
+
+function getTeamsOrderedByLane(evId) {
+  return [...state.teams].sort((a, b) => getTeamLaneForEvent(a, evId) - getTeamLaneForEvent(b, evId));
+}
+
+function getBCTeam() {
+  return state.teams.find(t => t.name.toLowerCase().includes('benton')) || state.teams[3] || state.teams[0];
+}
+
+// --- JSON BACKUP & LOAD ---
 function saveBackupJSON() {
   const archive = getArchive();
   const bundle = {
-    version: 3,
+    version: 6,
     exportedAt: new Date().toISOString(),
     activeMeet: state,
     archive: archive
@@ -544,24 +721,23 @@ function saveBackupJSON() {
 function applyImportedBackup(rawText) {
   try {
     const parsed = JSON.parse(rawText);
-    // Support v3 bundle format (activeMeet + archive)
     if (parsed.activeMeet && parsed.activeMeet.config && parsed.activeMeet.girls && parsed.activeMeet.boys) {
-      state = parsed.activeMeet;
+      pushHistory();
+      state = migrateState(parsed.activeMeet);
       saveState();
       let arcCount = 0;
       if (parsed.archive && typeof parsed.archive === 'object') {
         const currentArc = getArchive();
-        const merged = { ...currentArc, ...parsed.archive };
-        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(merged));
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify({ ...currentArc, ...parsed.archive }));
         arcCount = Object.keys(parsed.archive).length;
       }
       renderAll();
       showToast(`Restored active meet + ${arcCount} archived meet${arcCount === 1 ? '' : 's'}!`);
       return;
     }
-    // Backward compatibility: support v2 single-meet JSON format
     if (parsed.config && parsed.girls && parsed.boys) {
-      state = parsed;
+      pushHistory();
+      state = migrateState(parsed);
       saveState();
       renderAll();
       showToast('Meet backup restored successfully!');
@@ -577,12 +753,8 @@ function loadBackupJSON(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(e) {
-    applyImportedBackup(e.target.result);
-  };
-  reader.onerror = function() {
-    alert('Error reading file from your computer.');
-  };
+  reader.onload = e => applyImportedBackup(e.target.result);
+  reader.onerror = () => alert('Error reading file from your computer.');
   reader.readAsText(file);
   event.target.value = '';
 }
@@ -603,7 +775,7 @@ function saveToArchive() {
   const nameInput = document.getElementById('archive-name');
   const name = nameInput.value.trim() || `Relays ${state.config.date}`;
   const arc = getArchive();
-  arc[name] = JSON.parse(JSON.stringify(state));
+  arc[name] = clone(state);
   localStorage.setItem(ARCHIVE_KEY, JSON.stringify(arc));
   nameInput.value = '';
   renderArchiveDropdown();
@@ -613,8 +785,9 @@ function loadFromArchive() {
   const key = document.getElementById('archive-select').value;
   if (!key) return;
   const arc = getArchive();
-  if (arc[key] && confirm(`Load saved meet "${key}"? Unsaved changes to the current view will be replaced.`)) {
-    state = JSON.parse(JSON.stringify(arc[key]));
+  if (arc[key] && confirm(`Load saved meet "${key}"?`)) {
+    pushHistory();
+    state = migrateState(clone(arc[key]));
     saveState();
     renderAll();
     showToast(`Loaded "${key}"!`);
@@ -656,6 +829,7 @@ function downloadSampleCSV() {
 function parseAndAddSwimmers(rawText) {
   const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   let added = 0;
+  pushHistory();
   lines.forEach(line => {
     const cols = line.includes('\t') ? line.split('\t') : line.split(',');
     if (cols.length < 1) return;
@@ -721,7 +895,7 @@ function timeToHundredths(str) {
   return isNaN(val) ? null : Math.round(val * 100);
 }
 function hundredthsToTime(h) {
-  if (h === null || isNaN(h)) return '';
+  if (h === null || isNaN(h) || h < 0) return '';
   const mins = Math.floor(h / 6000);
   const rem = h % 6000;
   const secs = Math.floor(rem / 100);
@@ -729,30 +903,117 @@ function hundredthsToTime(h) {
   if (mins > 0) return `${mins}:${String(secs).padStart(2,'0')}.${String(hund).padStart(2,'0')}`;
   return `${secs}.${String(hund).padStart(2,'0')}`;
 }
-function laneForEvent(eventId) {
-  const start = parseInt(state.config.startLane, 10);
-  return ((start - 1 + (eventId - 1)) % 6) + 1;
+
+function calcMissingSplit(div, evId) {
+  const evData = state[div][evId];
+  const finalH = timeToHundredths(evData.manualFinal);
+  if (finalH === null) {
+    alert('Please type a Final Time into the box first before calculating a missing split.');
+    return;
+  }
+  let sumKnown = 0;
+  let missingCoords = [];
+  evData.splits.forEach((legSplits, lIdx) => {
+    legSplits.forEach((sp, sIdx) => {
+      if (evData.skipped[lIdx][sIdx]) return;
+      const h = timeToHundredths(sp);
+      if (h !== null) sumKnown += h;
+      else missingCoords.push([lIdx, sIdx]);
+    });
+  });
+  if (missingCoords.length === 0) {
+    showToast('No missing splits found!');
+    return;
+  }
+  if (missingCoords.length > 1) {
+    alert(`There are ${missingCoords.length} missing splits. Fill in all but one (or click Skip on others) so the remaining split can be calculated.`);
+    return;
+  }
+  const diff = finalH - sumKnown;
+  if (diff < 0) {
+    alert('The entered splits already add up to more than the Final Time.');
+    return;
+  }
+  pushHistory();
+  const [ml, ms] = missingCoords[0];
+  evData.splits[ml][ms] = hundredthsToTime(diff);
+  saveState();
+  renderDivision(div);
+  showToast(`Calculated missing split: ${hundredthsToTime(diff)}`);
 }
 
+// --- NAVIGATION ---
 function showTab(tabName, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + tabName).classList.add('active');
   if (btn) btn.classList.add('active');
+  else {
+    const b = document.getElementById('tab-btn-' + tabName);
+    if (b) b.classList.add('active');
+  }
   renderAll();
 }
+
+function jumpToOtherGender(targetDiv, evId) {
+  showTab(targetDiv, document.getElementById('tab-btn-' + targetDiv));
+  setTimeout(() => {
+    const el = document.getElementById(`event-card-${targetDiv}-${evId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('flash-highlight');
+      setTimeout(() => el.classList.remove('flash-highlight'), 1800);
+    }
+  }, 60);
+}
+
+// --- CONFIG & TEAMS ---
 function updateConfig() {
+  pushHistory();
   state.config.date = document.getElementById('cfg-date').value;
   state.config.coachesTime = document.getElementById('cfg-coaches').value;
   state.config.endTime = document.getElementById('cfg-endtime').value;
-  state.config.startLane = parseInt(document.getElementById('cfg-startlane').value, 10);
+  state.config.eventNumberFormat = document.getElementById('cfg-evnum').value;
   saveState();
   renderAll();
 }
+
+function updateTeamName(teamId, newName) {
+  const t = state.teams.find(x => x.id === teamId);
+  if (!t) return;
+  pushHistory();
+  t.name = newName.trim() || t.name;
+  saveState();
+  renderAll();
+}
+
+function updateTeamStartLane(teamId, newLane) {
+  const t = state.teams.find(x => x.id === teamId);
+  if (!t) return;
+  pushHistory();
+  t.startLane = parseInt(newLane, 10) || 1;
+  saveState();
+  renderAll();
+}
+
+function toggleRemoveMode() {
+  removeEnabled = !removeEnabled;
+  const btn = document.getElementById('btn-toggle-remove');
+  if (removeEnabled) {
+    btn.textContent = '🔓 Remove Athlete ENABLED (Click to Lock)';
+    btn.className = 'btn-danger btn-sm';
+  } else {
+    btn.textContent = '🔒 Enable Remove Athlete';
+    btn.className = 'btn-outline-dark btn-sm';
+  }
+  renderRoster();
+}
+
 function addSwimmer() {
   const nameEl = document.getElementById('new-swimmer-name');
   const name = nameEl.value.trim();
   if (!name) return;
+  pushHistory();
   state.swimmers.push({
     id: 'sw_' + Date.now(),
     name,
@@ -763,42 +1024,81 @@ function addSwimmer() {
   saveState();
   renderAll();
 }
+
 function removeSwimmer(id) {
+  if (!removeEnabled) return;
+  pushHistory();
   state.swimmers = state.swimmers.filter(s => s.id !== id);
   saveState();
   renderAll();
 }
+
 function swapSwimmers(div, evId, idx, dir) {
   const evData = state[div][evId];
   const target = idx + dir;
   if (target < 0 || target > 3) return;
+  pushHistory();
   [evData.swimmers[idx], evData.swimmers[target]] = [evData.swimmers[target], evData.swimmers[idx]];
   saveState();
   renderDivision(div);
   renderRoster();
 }
 
+function countSwimmerEvents(div, swimmerName) {
+  if (!swimmerName) return 0;
+  let count = 0;
+  EVENTS.forEach(ev => {
+    if (state[div][ev.id].swimmers.includes(swimmerName)) count++;
+  });
+  return count;
+}
+
+// --- RENDERERS ---
 function renderRecords() {
   document.getElementById('records-tbody').innerHTML = RECORDS_FULL.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 }
+
 function renderSetup() {
   document.getElementById('cfg-date').value = state.config.date;
   document.getElementById('cfg-coaches').value = state.config.coachesTime;
   document.getElementById('cfg-endtime').value = state.config.endTime;
-  document.getElementById('cfg-startlane').value = state.config.startLane;
+  document.getElementById('cfg-evnum').value = state.config.eventNumberFormat || 'same';
   document.getElementById('header-subtitle').textContent = `Rensselaer Swim Relays • ${state.config.date} • Coaches' Meeting: ${state.config.coachesTime}`;
+
   document.getElementById('cfg-lanes').innerHTML = [0,1,2,3,4,5].map(i => `
     <label style="display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--text);">
-      <input type="checkbox" ${state.config.activeLanes[i] ? 'checked' : ''} onchange="state.config.activeLanes[${i}]=this.checked;saveState();renderAll();"> Lane ${i+1}
+      <input type="checkbox" ${state.config.activeLanes[i] ? 'checked' : ''} onchange="pushHistory();state.config.activeLanes[${i}]=this.checked;saveState();renderAll();"> Lane ${i+1}
     </label>`).join('');
+
   document.getElementById('cfg-scoring').innerHTML = state.config.scoring.map((pts, i) => `
     <div>
       <label>${i+1}${['st','nd','rd','th','th','th'][i]} Place</label>
-      <input type="number" value="${pts}" onchange="state.config.scoring[${i}]=parseInt(this.value||0,10);saveState();renderAll();">
+      <input type="number" value="${pts}" onchange="pushHistory();state.config.scoring[${i}]=parseInt(this.value||0,10);saveState();renderAll();">
     </div>`).join('');
+
+  // Teams Attending ordered automatically by Event 1 startLane
+  const sortedTeams = [...state.teams].sort((a, b) => (a.startLane || 1) - (b.startLane || 1));
+  document.getElementById('cfg-teams-list').innerHTML = sortedTeams.map(t => `
+    <div class="team-config-row">
+      <div class="lane-badge" style="text-align:center;background:var(--bc-green);color:var(--bc-yellow);padding:5px 8px;border-radius:6px;font-weight:700;font-size:0.82rem;">Lane ${t.startLane}</div>
+      <input type="text" value="${t.name.replace(/"/g,'&quot;')}" onchange="updateTeamName('${t.id}', this.value)">
+      <select onchange="updateTeamStartLane('${t.id}', this.value)">
+        ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${Number(t.startLane)===n?'selected':''}>Event 1: Lane ${n}</option>`).join('')}
+      </select>
+    </div>`).join('');
+
   renderRoster();
 }
+
 function renderRoster() {
+  const thead = document.getElementById('roster-thead');
+  const eventHeaders = EVENTS.map(ev => `<th style="font-size:0.72rem;text-align:center;min-width:62px;">${ev.shortName}</th>`).join('');
+  thead.innerHTML = `<tr>
+    <th>Name</th><th>Grade</th><th>Div</th>
+    ${eventHeaders}
+    <th>Total</th><th>Status / Warning</th><th>Action</th>
+  </tr>`;
+
   const tbody = document.getElementById('roster-tbody');
   if (state.swimmers.length === 0) {
     tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;color:var(--muted);">No swimmers added yet. Add individually, upload a CSV, or paste from Sheets above.</td></tr>';
@@ -813,7 +1113,11 @@ function renderRoster() {
       if (entered[i] && entered[i+1]) consec = true;
     }
     const cells = entered.map(e => `<td style="text-align:center;font-weight:700;color:${e ? 'var(--bc-green)' : '#ccc'};">${e ? '✓' : '·'}</td>`).join('');
-    const badge = consec ? '<span class="warn-badge">⚠ Consecutive!</span>' : (total > 0 ? '<span class="ok-badge">OK</span>' : '');
+    let badge = '';
+    if (total > 4) badge += '<span class="warn-badge">❗ Over 4!</span> ';
+    if (consec) badge += '<span class="warn-badge">⚠ Consecutive!</span>';
+    if (!badge && total > 0) badge = '<span class="ok-badge">OK</span>';
+    const rmBtn = `<button class="btn-danger btn-sm" ${removeEnabled ? '' : 'disabled title="Click Enable Remove Athlete above first"'} onclick="removeSwimmer('${s.id}')">Remove</button>`;
     return `<tr>
       <td><strong>${s.name}</strong></td>
       <td>${s.grade}</td>
@@ -821,24 +1125,27 @@ function renderRoster() {
       ${cells}
       <td style="text-align:center;font-weight:700;">${total}</td>
       <td>${badge}</td>
-      <td><button class="btn-danger btn-sm" onclick="removeSwimmer('${s.id}')">Remove</button></td>
+      <td>${rmBtn}</td>
     </tr>`;
   }).join('');
 }
 
 function computeStandings(div) {
   const totals = {};
-  TEAMS.forEach(t => { totals[t] = 0; });
+  state.teams.forEach(t => { totals[t.id] = 0; });
   EVENTS.forEach(ev => {
     const evData = state[div][ev.id];
-    TEAMS.forEach(t => {
-      if (t === 'Benton Central' && evData.scratched) return;
-      const p = parseInt(evData.placings[t], 10);
-      if (p >= 1 && p <= 6) totals[t] += (state.config.scoring[p - 1] || 0);
+    state.teams.forEach(t => {
+      if (evData.teamScratched && evData.teamScratched[t.id]) return;
+      const p = parseInt(evData.placings[t.id], 10);
+      if (p >= 1 && p <= 6) totals[t.id] += (state.config.scoring[p - 1] || 0);
     });
   });
-  return Object.entries(totals).sort((a,b) => b[1] - a[1]);
+  return state.teams
+    .map(t => [t.name, totals[t.id] || 0])
+    .sort((a,b) => b[1] - a[1]);
 }
+
 function renderStandingsHTML(div) {
   return computeStandings(div).map(([team, pts], idx) => `
     <div class="standing-pill ${idx === 0 ? 'first' : ''}">
@@ -847,14 +1154,23 @@ function renderStandingsHTML(div) {
       <div class="pts">${pts} pts</div>
     </div>`).join('');
 }
+
 function renderDivision(div) {
   const container = document.getElementById(div + '-events');
   document.getElementById(div + '-standings').innerHTML = renderStandingsHTML(div);
   const roster = state.swimmers.filter(s => s.gender === div);
+  const otherDiv = div === 'girls' ? 'boys' : 'girls';
+  const otherLabel = div === 'girls' ? 'Boys' : 'Girls';
+  const bcTeam = getBCTeam();
+
   container.innerHTML = EVENTS.map(ev => {
     const evData = state[div][ev.id];
-    const lane = laneForEvent(ev.id);
-    const laneActive = state.config.activeLanes[lane - 1];
+    const dispNum = displayEventNumber(div, ev.id);
+    const otherDispNum = displayEventNumber(otherDiv, ev.id);
+    const bcLane = bcTeam ? getTeamLaneForEvent(bcTeam, ev.id) : 4;
+    const bcLaneActive = state.config.activeLanes[bcLane - 1];
+    const isBCScratched = evData.scratched || (bcTeam && evData.teamScratched && evData.teamScratched[bcTeam.id]);
+
     let totalH = 0, hasMissing = false, anyEntered = false;
     evData.splits.forEach((legSplits, lIdx) => {
       legSplits.forEach((sp, sIdx) => {
@@ -864,74 +1180,101 @@ function renderDivision(div) {
       });
     });
     const autoFinal = anyEntered ? hundredthsToTime(totalH) : '';
-    const displayFinal = evData.manualFinal || autoFinal;
+    const displayFinal = isBCScratched ? 'SCR' : (evData.manualFinal || autoFinal);
+
     const rowsHTML = ev.legs.map((legName, lIdx) => {
-      const options = `<option value="">-- Select --</option>` + roster.map(r => `<option value="${r.name}" ${evData.swimmers[lIdx] === r.name ? 'selected' : ''}>${r.name} (${r.grade})</option>`).join('');
+      const options = `<option value="">-- Select --</option>` + roster.map(r => {
+        const cnt = countSwimmerEvents(div, r.name);
+        const flag = cnt > 4 ? ' ❗' : '';
+        return `<option value="${r.name}" ${evData.swimmers[lIdx] === r.name ? 'selected' : ''}>${r.name} (${r.grade}) [${cnt}${flag}]</option>`;
+      }).join('');
+
+      let legH = 0, legAny = false;
       const splitsHTML = evData.splits[lIdx].map((sp, sIdx) => {
         const isSkipped = evData.skipped[lIdx][sIdx];
         const isMissing = evData.manualFinal && !sp && !isSkipped;
+        const h = timeToHundredths(sp);
+        if (h !== null && !isSkipped) { legH += h; legAny = true; }
         return `<div class="split-box">
           <input type="text" value="${sp}" placeholder="Split ${sIdx+1}" class="${isMissing ? 'missing' : ''} ${isSkipped ? 'skipped' : ''}"
             ${isSkipped ? 'disabled' : ''}
-            onchange="state['${div}'][${ev.id}].splits[${lIdx}][${sIdx}]=formatSmartTime(this.value);saveState();renderDivision('${div}');">
+            onchange="pushHistory();state['${div}'][${ev.id}].splits[${lIdx}][${sIdx}]=formatSmartTime(this.value);saveState();renderDivision('${div}');">
           <button class="btn-outline btn-sm no-print" style="color:var(--text);border-color:var(--border);"
-            onclick="state['${div}'][${ev.id}].skipped[${lIdx}][${sIdx}]=!state['${div}'][${ev.id}].skipped[${lIdx}][${sIdx}];saveState();renderDivision('${div}');">Skip</button>
+            onclick="pushHistory();state['${div}'][${ev.id}].skipped[${lIdx}][${sIdx}]=!state['${div}'][${ev.id}].skipped[${lIdx}][${sIdx}];saveState();renderDivision('${div}');">Skip</button>
         </div>`;
       }).join('');
+
+      const legTotalHTML = ev.splitsPerLeg[lIdx] > 1
+        ? `<div class="leg-total-pill"><small>Full Time</small>${legAny ? hundredthsToTime(legH) : '—'}</div>`
+        : `<div class="leg-total-pill"><small>Full Time</small>${legAny ? hundredthsToTime(legH) : '—'}</div>`;
+
       return `<div class="swimmer-row">
         <div><strong>${legName}</strong></div>
-        <div><select onchange="state['${div}'][${ev.id}].swimmers[${lIdx}]=this.value;saveState();renderRoster();">${options}</select></div>
+        <div><select onchange="pushHistory();state['${div}'][${ev.id}].swimmers[${lIdx}]=this.value;saveState();renderDivision('${div}');renderRoster();">${options}</select></div>
         <div class="splits-wrap">${splitsHTML}</div>
+        <div>${legTotalHTML}</div>
         <div class="no-print" style="display:flex;gap:4px;justify-content:flex-end;">
           <button class="btn-outline btn-sm" style="color:var(--bc-green);border-color:var(--bc-green);" onclick="swapSwimmers('${div}',${ev.id},${lIdx},-1)">↑</button>
           <button class="btn-outline btn-sm" style="color:var(--bc-green);border-color:var(--bc-green);" onclick="swapSwimmers('${div}',${ev.id},${lIdx},1)">↓</button>
         </div>
       </div>`;
     }).join('');
-    const placingsHTML = TEAMS.map(t => {
-      const p = evData.placings[t] || '';
-      const pts = (t === 'Benton Central' && evData.scratched) ? 0 : (p >= 1 && p <= 6 ? state.config.scoring[p-1] : 0);
-      return `<div class="placing-item">
-        <label>${t}</label>
-        <select onchange="state['${div}'][${ev.id}].placings['${t}']=this.value;saveState();renderDivision('${div}');renderHighlights();">
-          <option value="">—</option>
+
+    // Order teams below each event by their lane for THIS event
+    const orderedTeams = getTeamsOrderedByLane(ev.id);
+    const placingsHTML = orderedTeams.map(t => {
+      const tLane = getTeamLaneForEvent(t, ev.id);
+      const tScr = evData.teamScratched && evData.teamScratched[t.id];
+      const p = evData.placings[t.id] || '';
+      const pts = tScr ? 0 : (p >= 1 && p <= 6 ? state.config.scoring[p-1] : 0);
+      return `<div class="placing-item ${tScr ? 'team-scratched' : ''}">
+        <span class="lane-tag">Lane ${tLane}</span>
+        <label style="color:var(--text);">${t.name}</label>
+        <select ${tScr ? 'disabled' : ''} onchange="pushHistory();state['${div}'][${ev.id}].placings['${t.id}']=this.value;saveState();renderDivision('${div}');renderHighlights();">
+          <option value="">${tScr ? 'SCR / NT' : '—'}</option>
           ${[1,2,3,4,5,6].map(n => `<option value="${n}" ${String(p)===String(n)?'selected':''}>${n}${n===1?'st':n===2?'nd':n===3?'rd':'th'}</option>`).join('')}
         </select>
-        <div class="pts-earned">${pts} pts</div>
+        <div class="pts-earned">${tScr ? 'SCR (0 pts)' : `${pts} pts`}</div>
+        <label class="scr-mini no-print">
+          <input type="checkbox" ${tScr ? 'checked' : ''} onchange="pushHistory();state['${div}'][${ev.id}].teamScratched['${t.id}']=this.checked;if(this.checked){state['${div}'][${ev.id}].placings['${t.id}']='';}if('${t.id}'==='${bcTeam ? bcTeam.id : ''}'){state['${div}'][${ev.id}].scratched=this.checked;}saveState();renderDivision('${div}');renderHighlights();">
+          Scratch (NT)
+        </label>
       </div>`;
     }).join('');
+
     const breakHTML = ev.id === 5 ? `<div class="break-banner">🎄 10-MINUTE WARM-UP BREAK ❄️</div>` : '';
-    return `${breakHTML}<div class="card">
+    return `${breakHTML}<div class="card" id="event-card-${div}-${ev.id}">
       <div class="card-header">
         <div>
-          <h2>Event ${ev.id}: ${ev.name} <span style="font-weight:400;font-size:0.85rem;color:var(--muted);">(${ev.desc})</span></h2>
+          <h2>Event ${dispNum}: ${ev.name} <span style="font-weight:400;font-size:0.85rem;color:var(--muted);">(${ev.desc})</span></h2>
           <div class="record-hint">Record: ${div === 'boys' ? ev.boysRec : ev.girlsRec}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <label class="no-print" style="margin:0;display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--danger);">
-            <input type="checkbox" ${evData.scratched ? 'checked' : ''} onchange="state['${div}'][${ev.id}].scratched=this.checked;saveState();renderDivision('${div}');"> SCRATCH (0 pts)
-          </label>
-          <span class="lane-badge">BC Lane ${lane}${laneActive ? '' : ' (Unused)'}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="switch-gender-btn no-print" onclick="jumpToOtherGender('${otherDiv}', ${ev.id})">⇄ ${otherLabel} Event ${otherDispNum}</button>
+          <span class="lane-badge">${bcTeam ? bcTeam.name.replace('Benton Central','BC') : 'BC'} Lane ${bcLane}${bcLaneActive ? '' : ' (Unused)'}</span>
         </div>
       </div>
-      <div class="${evData.scratched ? 'scratched-overlay' : ''}">
+      <div class="${isBCScratched ? 'scratched-overlay' : ''}">
         ${rowsHTML}
         <div class="final-time-box">
           <label>FINAL TIME:</label>
-          <input type="text" class="final-time-input" value="${evData.scratched ? 'SCR' : displayFinal}" placeholder="0:00.00"
-            onchange="state['${div}'][${ev.id}].manualFinal=formatSmartTime(this.value);saveState();renderDivision('${div}');">
-          ${evData.manualFinal && hasMissing ? '<span class="warn-badge">Missing splits highlighted in red above</span>' : ''}
+          <input type="text" class="final-time-input" value="${displayFinal}" placeholder="0:00.00"
+            onchange="pushHistory();state['${div}'][${ev.id}].manualFinal=formatSmartTime(this.value);saveState();renderDivision('${div}');">
+          <button class="btn-green btn-sm no-print" onclick="calcMissingSplit('${div}', ${ev.id})">Calc Missing Split</button>
+          ${evData.manualFinal && hasMissing && !isBCScratched ? '<span class="warn-badge">Missing split(s) highlighted in red above</span>' : ''}
         </div>
       </div>
       <div class="placing-row">${placingsHTML}</div>
     </div>`;
   }).join('');
 }
+
 function renderHighlights() {
   document.getElementById('meet-highlights').value = state.highlights || '';
   document.getElementById('highlights-girls').innerHTML = '<div class="standings-grid">' + renderStandingsHTML('girls') + '</div>';
   document.getElementById('highlights-boys').innerHTML = '<div class="standings-grid">' + renderStandingsHTML('boys') + '</div>';
 }
+
 function renderAll() {
   renderArchiveDropdown();
   renderSetup();
@@ -939,7 +1282,9 @@ function renderAll() {
   renderDivision('boys');
   renderRecords();
   renderHighlights();
+  updateUndoRedoButtons();
 }
+
 function exportToExcel() {
   let csv = `Benton Central Swim Relays Results,${state.config.date}\n`;
   csv += `Coaches Meeting,${state.config.coachesTime},End Time,${state.config.endTime}\n\n`;
@@ -947,9 +1292,12 @@ function exportToExcel() {
     csv += `${div.toUpperCase()} STANDINGS\nTeam,Points\n`;
     computeStandings(div).forEach(([t,p]) => { csv += `"${t}",${p}\n`; });
     csv += `\n${div.toUpperCase()} EVENTS\nEvent,BC Lane,Swimmers,Final Time,Scratched\n`;
+    const bcTeam = getBCTeam();
     EVENTS.forEach(ev => {
       const d = state[div][ev.id];
-      csv += `"${ev.id}. ${ev.name}",${laneForEvent(ev.id)},"${d.swimmers.filter(Boolean).join(' / ')}","${d.scratched?'SCR':(d.manualFinal||'')}",${d.scratched?'YES':'NO'}\n`;
+      const dispNum = displayEventNumber(div, ev.id);
+      const bcLane = bcTeam ? getTeamLaneForEvent(bcTeam, ev.id) : '';
+      csv += `"${dispNum}. ${ev.name}",${bcLane},"${d.swimmers.filter(Boolean).join(' / ')}","${d.scratched?'SCR':(d.manualFinal||'')}",${d.scratched?'YES':'NO'}\n`;
     });
     csv += '\n';
   });
@@ -960,39 +1308,53 @@ function exportToExcel() {
   a.download = `BC_Swim_Relays_${state.config.date}.csv`;
   a.click();
 }
+
 function resetAllData() {
   if (confirm('Reset all current meet data?')) {
+    pushHistory();
     state = defaultState();
     saveState();
     renderAll();
   }
 }
-// --- PRINTABLE 2-PAGE-PER-GENDER MANUAL BACKUP MEET SHEET ---
+
+// --- PRINTABLE 2-PAGE-PER-GENDER MANUAL BACKUP MEET SHEET (BIGGER FONT) ---
 function buildPrintableSheetHTML() {
   const dateStr = state.config.date || '2026-12-19';
   const coachesStr = state.config.coachesTime || '9:45 AM EST / 8:45 AM Central';
   const scoringStr = state.config.scoring.map((p, i) => `${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'}: ${p}`).join(' | ');
+  const bcTeam = getBCTeam();
+
+  function abbrev(name) {
+    return name.replace('Benton Central','BC').replace('Kankakee Valley','KV').replace('Rensselaer Central','RC').replace('South Newton','SN');
+  }
 
   function renderEventBox(div, ev) {
     const evData = state[div][ev.id];
-    const lane = laneForEvent(ev.id);
-    const laneActive = state.config.activeLanes[lane - 1];
+    const dispNum = displayEventNumber(div, ev.id);
+    const bcLane = bcTeam ? getTeamLaneForEvent(bcTeam, ev.id) : 4;
+    const laneActive = state.config.activeLanes[bcLane - 1];
     const rec = div === 'boys' ? ev.boysRec : ev.girlsRec;
-    const isScr = evData.scratched;
+    const isScr = evData.scratched || (bcTeam && evData.teamScratched && evData.teamScratched[bcTeam.id]);
+    const orderedTeams = getTeamsOrderedByLane(ev.id);
 
-    const placeCells = TEAMS.map(t => {
-      const p = evData.placings[t] || '';
-      const pts = (t === 'Benton Central' && isScr) ? '0' : (p >= 1 && p <= 6 ? state.config.scoring[p-1] : '');
-      const shortName = t.replace('Benton Central','BC').replace('Kankakee Valley','KV').replace('Rensselaer Central','RC').replace('South Newton','SN');
-      return `<td class="team-place-cell"><div class="tp-name">${shortName}</div><div class="tp-line">Pl: <u>${p || '&nbsp;&nbsp;'}</u> &nbsp;Pts: <u>${pts !== '' ? pts : '&nbsp;&nbsp;'}</u></div></td>`;
+    const placeCells = orderedTeams.map(t => {
+      const tLane = getTeamLaneForEvent(t, ev.id);
+      const tScr = evData.teamScratched && evData.teamScratched[t.id];
+      const p = evData.placings[t.id] || '';
+      const pts = tScr ? '0' : (p >= 1 && p <= 6 ? state.config.scoring[p-1] : '');
+      return `<td class="team-place-cell">
+        <div class="tp-name">L${tLane}: ${abbrev(t.name)}</div>
+        <div class="tp-line">${tScr ? '<strong>SCR</strong>' : `Pl: <u>${p || '&nbsp;&nbsp;'}</u> Pts: <u>${pts !== '' ? pts : '&nbsp;&nbsp;'}</u>`}</div>
+      </td>`;
     }).join('');
 
     return `<div class="ev-card">
       <div class="ev-hdr">
-        <div class="ev-title"><strong>Event ${ev.id}: ${ev.name}</strong> <span class="ev-desc">(${ev.desc})</span></div>
+        <div class="ev-title"><strong>Event ${dispNum}: ${ev.name}</strong> <span class="ev-desc">(${ev.desc})</span></div>
         <div class="ev-meta">
           <span>Rec: ${rec}</span>
-          <span class="lane-pill">BC Lane ${lane}${laneActive ? '' : ' (Unused)'}</span>
+          <span class="lane-pill">BC Lane ${bcLane}${laneActive ? '' : ' (Unused)'}</span>
           <span class="scr-box">${isScr ? '☑' : '☐'} SCR</span>
         </div>
       </div>
@@ -1000,12 +1362,12 @@ function buildPrintableSheetHTML() {
         <thead>
           <tr>
             <th style="width:14%;">Leg</th>
-            <th style="width:28%;">Swimmer</th>
+            <th style="width:27%;">Swimmer</th>
             <th style="width:11%;">Split 1</th>
             <th style="width:11%;">Split 2</th>
             <th style="width:11%;">Split 3</th>
             <th style="width:11%;">Split 4</th>
-            <th style="width:14%;">Final Time</th>
+            <th style="width:15%;">Final Time</th>
           </tr>
         </thead>
         <tbody>
@@ -1041,9 +1403,8 @@ function buildPrintableSheetHTML() {
   function renderDivisionPages(div, label) {
     const p1Events = EVENTS.slice(0, 4).map(ev => renderEventBox(div, ev)).join('');
     const p2Events = EVENTS.slice(4, 9).map(ev => renderEventBox(div, ev)).join('');
-    const standingsRows = TEAMS.map(t => {
-      const shortName = t.replace('Benton Central','B.C.').replace('Kankakee Valley','K.V.').replace('Rensselaer Central','R.C.').replace('South Newton','S.N.');
-      return `<td><strong>${shortName}:</strong> _____ pts (#___)</td>`;
+    const standingsRows = state.teams.map(t => {
+      return `<td><strong>${abbrev(t.name)}:</strong> _____ pts (#___)</td>`;
     }).join('');
 
     return `
@@ -1057,7 +1418,7 @@ function buildPrintableSheetHTML() {
           <div class="pg-num">Page 1 of 2 (Front)</div>
         </div>
         ${p1Events}
-        <div class="break-strip">10-MINUTE WARM-UP BREAK AFTER EVENT 4 — CONTINUE ON BACK (PAGE 2)</div>
+        <div class="break-strip">10-MINUTE WARM-UP BREAK AFTER EVENT ${displayEventNumber(div, 4)} — CONTINUE ON BACK (PAGE 2)</div>
       </section>
 
       <!-- ${label} PAGE 2 -->
@@ -1084,7 +1445,7 @@ function buildPrintableSheetHTML() {
 <meta charset="UTF-8">
 <title>BC Swim Relays – Printable Backup Meet Sheet (2pg/gender)</title>
 <style>
-  @page { size: letter portrait; margin: 0.25in; }
+  @page { size: letter portrait; margin: 0.22in; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
   body { background: #fff; color: #111; }
   .no-print-bar {
@@ -1095,8 +1456,8 @@ function buildPrintableSheetHTML() {
     background: #f2c94c; color: #0c2b1d; border: none; border-radius: 4px; padding: 6px 14px; font-weight: 700; cursor: pointer;
   }
   .print-page {
-    width: 8in;
-    margin: 0 auto 16px auto;
+    width: 8.05in;
+    margin: 0 auto 14px auto;
     padding: 0;
     page-break-after: always;
     break-after: page;
@@ -1106,50 +1467,50 @@ function buildPrintableSheetHTML() {
     background: #14452f; color: #fff; padding: 6px 10px; border-bottom: 3px solid #f2c94c;
     display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
   }
-  .sheet-banner h1 { font-size: 13px; letter-spacing: 0.3px; }
-  .sheet-banner .sub { font-size: 8.5px; color: #f2c94c; margin-top: 2px; }
-  .pg-num { font-size: 9px; font-weight: 700; background: #f2c94c; color: #0c2b1d; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+  .sheet-banner h1 { font-size: 15px; letter-spacing: 0.3px; }
+  .sheet-banner .sub { font-size: 10px; color: #f2c94c; margin-top: 2px; }
+  .pg-num { font-size: 10.5px; font-weight: 700; background: #f2c94c; color: #0c2b1d; padding: 3px 8px; border-radius: 3px; white-space: nowrap; }
 
-  .ev-card { border: 1.2px solid #14452f; margin-bottom: 6px; border-radius: 3px; overflow: hidden; }
+  .ev-card { border: 1.4px solid #14452f; margin-bottom: 6px; border-radius: 3px; overflow: hidden; }
   .ev-hdr {
-    background: #eef5f1; border-bottom: 1px solid #14452f; padding: 3px 6px;
-    display: flex; justify-content: space-between; align-items: center; font-size: 9.5px;
+    background: #eef5f1; border-bottom: 1px solid #14452f; padding: 3px 7px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 11px;
   }
-  .ev-desc { font-weight: 400; color: #444; font-size: 8px; }
-  .ev-meta { display: flex; gap: 8px; align-items: center; font-size: 8px; }
-  .lane-pill { background: #14452f; color: #f2c94c; padding: 1px 5px; border-radius: 2px; font-weight: 700; }
+  .ev-desc { font-weight: 400; color: #333; font-size: 9.5px; }
+  .ev-meta { display: flex; gap: 8px; align-items: center; font-size: 9.5px; }
+  .lane-pill { background: #14452f; color: #f2c94c; padding: 1px 6px; border-radius: 2px; font-weight: 700; }
   .scr-box { font-weight: 700; color: #9b2226; }
 
-  table.ev-table { width: 100%; border-collapse: collapse; font-size: 8.5px; }
+  table.ev-table { width: 100%; border-collapse: collapse; font-size: 10px; }
   table.ev-table th {
-    background: #1e5c40; color: #fff; padding: 2px 4px; border: 0.5px solid #14452f; font-size: 8px; text-align: center;
+    background: #1e5c40; color: #fff; padding: 3px 4px; border: 0.5px solid #14452f; font-size: 9.5px; text-align: center;
   }
-  table.ev-table td { border: 0.5px solid #999; padding: 3px 4px; height: 22px; vertical-align: middle; }
-  .leg-col { font-weight: 700; background: #f9fbfa; }
-  .swimmer-col { font-weight: 600; }
-  .write-cell { text-align: center; font-family: monospace; font-size: 9px; }
-  .na-cell { background: #ececec; color: #888; text-align: center; font-size: 7.5px; }
+  table.ev-table td { border: 0.5px solid #888; padding: 3px 5px; height: 24px; vertical-align: middle; }
+  .leg-col { font-weight: 700; background: #f9fbfa; font-size: 10px; }
+  .swimmer-col { font-weight: 600; font-size: 10.5px; }
+  .write-cell { text-align: center; font-family: monospace; font-size: 10.5px; }
+  .na-cell { background: #ececec; color: #888; text-align: center; font-size: 8.5px; }
   .final-col {
-    text-align: center; font-family: monospace; font-size: 13px; font-weight: 800; color: #14452f;
+    text-align: center; font-family: monospace; font-size: 15px; font-weight: 800; color: #14452f;
     background: #fffdf2; border: 1.5px solid #14452f !important;
   }
 
   table.place-table { width: 100%; border-collapse: collapse; background: #f4f7f5; }
-  .team-place-cell { border: 0.5px solid #999; padding: 2px 3px; text-align: center; width: 16.66%; font-size: 7.5px; }
-  .tp-name { font-weight: 700; color: #14452f; }
-  .tp-line { margin-top: 1px; }
+  .team-place-cell { border: 0.5px solid #888; padding: 3px 2px; text-align: center; width: 16.66%; font-size: 9px; }
+  .tp-name { font-weight: 700; color: #14452f; font-size: 9px; }
+  .tp-line { margin-top: 2px; font-size: 8.5px; }
 
   .break-strip {
-    background: #9b2226; color: #fff; text-align: center; font-weight: 700; font-size: 9px;
-    padding: 4px; margin-top: 4px; border-radius: 3px; letter-spacing: 0.5px;
+    background: #9b2226; color: #fff; text-align: center; font-weight: 700; font-size: 10.5px;
+    padding: 5px; margin-top: 4px; border-radius: 3px; letter-spacing: 0.5px;
   }
   .standings-footer {
-    border: 1.5px solid #14452f; background: #eef5f1; padding: 4px 6px; margin-top: 4px; border-radius: 3px;
+    border: 1.5px solid #14452f; background: #eef5f1; padding: 5px 7px; margin-top: 4px; border-radius: 3px;
   }
-  .sf-title { font-size: 8.5px; font-weight: 700; color: #14452f; margin-bottom: 3px; text-align: center; }
-  table.sf-table { width: 100%; border-collapse: collapse; font-size: 8px; text-align: center; }
-  table.sf-table td { padding: 2px; border: 0.5px solid #bbb; background: #fff; }
-  .notes-line { font-size: 8px; margin-top: 4px; }
+  .sf-title { font-size: 10px; font-weight: 700; color: #14452f; margin-bottom: 3px; text-align: center; }
+  table.sf-table { width: 100%; border-collapse: collapse; font-size: 9.5px; text-align: center; }
+  table.sf-table td { padding: 3px 2px; border: 0.5px solid #aaa; background: #fff; }
+  .notes-line { font-size: 9.5px; margin-top: 5px; }
 
   @media print {
     .no-print-bar { display: none !important; }
